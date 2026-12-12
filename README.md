@@ -1,37 +1,41 @@
-# 美工 Skills V4.2
+# 美工 Skills V4.3
 
-本包包含 1 个美工总控 Skill 和 6 个专项 Skill。V4.2 在 V4.1 基础上增加自由排版、文案与视觉素材强绑定、多页详情连续叙事、实拍素材硬锁定，以及图像模型质量默认 high。
+面向工业品和电商团队的图片与视频制作技能。用真实素材回答购买疑问，保留创意空间，同时把产品事实、交付质量和实际转化分开验证。
 
-## 目录
+## 选择入口
 
-- `meigong/`：美工总控，负责任务识别、5S+R、专项路由、统一事实保护、模型质量和交付验收。
-- `meigong-product-retouch/`：白底精修、去污、去黑影、材质净化。
-- `meigong-main-image/`：电商主图设计。
-- `meigong-detail-page/`：详情页、尺寸图、参数图和应用案例；重点执行图文强绑定与多页连续叙事。
-- `meigong-sku-card/`：SKU 型号与参数信息卡。
-- `meigong-photo-replacement/`：实拍替换、局部修改和主体更换；重点执行实拍结构锁定。
-- `meigong-technical-visual/`：结构示意、工作原理、技术说明和应用场景图。
+| 要做的事 | 技能 |
+| --- | --- |
+| 一套商品内容、跨任务协调、验收 | [美工总控](meigong/SKILL.md) |
+| 清洁白底、还原材质 | [产品精修](meigong-product-retouch/SKILL.md) |
+| 首图探索、轮播卖点与缩略图对比 | [主图设计](meigong-main-image/SKILL.md) |
+| 详情叙事、尺寸参数与应用证据 | [详情页](meigong-detail-page/SKILL.md) |
+| 防止型号、配件与选项误购 | [SKU 信息卡](meigong-sku-card/SKILL.md) |
+| 替换实拍与局部锁定 | [实拍替换](meigong-photo-replacement/SKILL.md) |
+| 结构、原理与工作逻辑 | [技术视觉](meigong-technical-visual/SKILL.md) |
+| 产品演示、分镜、剪辑与复剪包 | [视频制作](meigong-video/SKILL.md) |
 
-## V4.2 新增全局规则
+将需要的技能目录完整复制到客户端的技能目录，保留各自的 `SKILL.md` 和子目录。可单装专项，也可用总控配合多个专项。图像生成、视频编辑和发布能力由宿主提供。安装技能不会自动授权付费调用或发布。
 
-1. **排版自由：** 不设固定网格、左右布局、标题位置、图片数量或页面模板；根据内容和素材设计。
-2. **图文绑定：** 每条标题、卖点、说明和参数都必须对应具体视觉素材/局部或可核验事实。
-3. **多页承接：** 详情页先规划整套叙事，上下页有延续、解释或证明关系，不输出孤立图片集合。
-4. **实拍锁定：** 产品结构、比例、接口、零件、标签、刻字、材质和工作逻辑不得被模型擅自改变。
-5. **质量 high：** 正式图像生成/编辑默认使用 `quality=high`；工具不支持显式 high 时，使用最高可用质量并说明限制，不得默默降档。
+## V4.3 的变化
 
-## 安装建议
+- 沿用 [V4.2](V4.2_CHANGELOG.md) 的 5S+R 和实拍保护。新流程从购买判断出发，把证据和反例记入 Memo，把可重复方法提炼为 Skill，通过制作、验证、返修的 Loop 交付可验收结果（Result as a Service）。见 [制作与验证](meigong/references/result-loop.md)。
+- 让标题、动作和成品都能成为视觉入口。分别评估缩图吸引力、原片保真和误购风险。创意可归档，错误结构不能传给后续产品。
+- 新增可独立安装的视频专项，以及图片、套图相似度、视频和直切时间线检查脚本。脚本使用本地文件，不依赖生成服务或账号。
 
-1. 用 `meigong/` 总控 Skill。
-2. 将其余 6 个目录分别作为独立 Skill 导入。
-3. 总控负责判断任务；明确的专项任务由对应专项 Skill 执行。若某个专项未被单独加载，也可按总控中的对应标准完成。
-4. 不要把本包中的 7 个目录合并成一个 Skill；每个目录都是独立的 Skill 包。
+## 快速试用
 
-## 继承规则
+> 请用产品实拍和操作视频做一张主图及一段方形演示。让第一次接触的买家看懂用途和需另购的附件。自由探索字体与构图，保留原始刻字。给出手机尺寸对照、原片核对结果和仍待验证的事项。
 
-- 保留 V4.1 的 5S+R、产品事实优先级、最小差异编辑、专项路由和交付 QA。
-- 系列统一的是视觉语言，不是固定构图模板。
-- 用户最新确认的实拍素材优先；产品本体优先用像素保留式处理。
-- 白底产品整体清洁归白底精修；指定区域编辑、主体替换归实拍替换。
-- 不确定的技术事实先核实，不猜测、不编造。
-- 默认交付独立图片；比例、张数和格式以用户要求为准。
+可选工具从仓库根目录运行。需要 Python 3.10+ 和下列依赖，视频另需 PATH 中的 FFmpeg 和 ffprobe。
+
+```sh
+python -m pip install "Pillow>=10" "numpy>=1.24"
+python meigong/scripts/check_image.py candidate.png --size 1440x1440 --ref source.jpg --side-by-side qa/pair.png
+python meigong/scripts/set_dedup.py gallery
+python meigong-video/scripts/video_qa.py film.mp4 --out qa --require-audio --check-motion --check-black
+python -m unittest discover -s meigong/tests
+python -m unittest discover -s meigong-video/tests
+```
+
+详见 [图片验收与遮罩规则](meigong/references/qa.md) 和 [视频时间线核对](meigong-video/SKILL.md)。尺寸通过无法证明刻字正确，抽帧与响度报告无法确认全片听感。预测点击吸引力时应明确标注尚未实测转化。

@@ -50,6 +50,21 @@ P0 或 P0-T 未通过时，不作为完成版交付。
 - 没有模型擅自补件、删件、重构、变形、改字或臆造不可见结构。
 
 ## P1-Q 图像模型质量
-- 正式生成/编辑调用使用 `quality=high`，或明确记录工具不支持显式 high 并使用最高可用质量。
+- 正式生成/编辑调用使用 `quality=high`，或明确记录工具不支持显式 high 并使用授权范围内的最高可用质量。
 - 未经用户允许没有自动降到 medium/low/auto。
 - 质量档位与输出分辨率分别检查，不混为一项。
+
+## 可选机械检查
+
+从总控技能目录运行，依赖 Python 3.10+、Pillow 和 NumPy。保留原片与无损导出，使用独立的核验目录。
+
+```sh
+python scripts/check_image.py final.png --size 1440x1440 --ref photo.jpg --side-by-side qa/pair.png
+python scripts/check_image.py edited.png --like original.png --lock-mask allowed.png
+python scripts/set_dedup.py gallery --threshold 0.85
+```
+
+- 首条按 EXIF 朝向核尺寸并生成参考在左的对照图，目标路径已存在会报错。用 `--min-size` 检查下限，透明交付可加 `--transparent` 检查 alpha 通道和全透明、全不透明像素是否同时存在。
+- `--like` 比较同尺寸图片解码后的 8 位 RGBA 像素，单独使用只统计变化。像素锁定需额外传入同尺寸单通道二值遮罩，白色 255 可改，黑色 0 保护。灰色过渡、无保护区或保护区任意通道变化均失败。禁止用 JPEG 重编码验证无损编辑。通过后还要确认允许区确实完成了修改。
+- 查重命令扫描目录顶层或显式列出的文件，报告结构及颜色相似的图片对。相似度仅提示复看，结合每张图解决的购买疑问判断去留。
+- 对照同一区域的实物原片、模型原生稿、尺寸导出。先看手机展示尺寸，再以原像素核对刻字、数字朝向、颜色、接缝和部件数量。超分补出的细纹不能作为原生细节证据。
