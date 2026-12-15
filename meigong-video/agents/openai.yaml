@@ -1,6 +1,6 @@
 interface:
   display_name: 商品视频制作
   short_description: 从真实动作设计商品视频，核对成片、声音与可复剪交付包。
-  default_prompt: 请用 $meigong-video 根据商品实拍制作视频，核对产品细节和成片时间线。
+  default_prompt: 请用 $meigong-video 根据商品用途和素材找出买家首要疑问，先验证关键镜头，再制作视频并核对产品细节与时间线。
 policy:
   allow_implicit_invocation: true
