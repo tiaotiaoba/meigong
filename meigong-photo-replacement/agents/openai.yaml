@@ -1,9 +1,9 @@
 interface:
-  display_name: 实拍替换
-  short_description: 实拍主体替换、局部修改、背景版式锁定和细节保真。
-  icon_small: assets/icon.svg
-  icon_large: assets/icon.svg
+  display_name: "实拍替换"
+  short_description: "商品实拍主体替换与定点编辑：将指定实拍放入目标画面或局部修改，锁定其余背景文字与版式。"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  default_prompt: "使用 $meigong-photo-replacement 将指定实拍产品替换进目标底图并锁定其余区域不变。"
+
 policy:
-  products:
-  - chatgpt
   allow_implicit_invocation: true
