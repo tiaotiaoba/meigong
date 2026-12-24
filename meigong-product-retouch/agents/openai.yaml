@@ -1,9 +1,9 @@
 interface:
-  display_name: 白底精修
-  short_description: 白底精修、去污去黑影、材质净化，保护产品真实结构和细节。
-  icon_small: assets/icon.svg
-  icon_large: assets/icon.svg
+  display_name: "白底精修"
+  short_description: "工业品与制冷配件白底精修：抠图、去污去油去黑影与材质净化，严格保护真实结构与刻字细节。"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  default_prompt: "使用 $meigong-product-retouch 对实拍产品做白底精修与去污去黑影，保留真实结构与标签细节。"
+
 policy:
-  products:
-  - chatgpt
   allow_implicit_invocation: true

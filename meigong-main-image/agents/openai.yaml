@@ -1,9 +1,9 @@
 interface:
-  display_name: 电商主图
-  short_description: 电商主图设计：标题、型号、产品主体、2–3 个核心卖点及系列统一。
-  icon_small: assets/icon.svg
-  icon_large: assets/icon.svg
+  display_name: "电商主图"
+  short_description: "让手机搜索首图一眼认出品类和关键型号，轮播图用实物解释卖点。"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  default_prompt: "使用 $meigong-main-image 基于实拍素材设计电商主图，按页面用途自由构图，先做手机缩图盲看，再放大对照原片。"
+
 policy:
-  products:
-  - chatgpt
   allow_implicit_invocation: true
