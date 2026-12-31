@@ -288,14 +288,31 @@ def main(argv: list[str] | None = None) -> int:
     p_init = sub.add_parser("init", help="从成图生成待填清单")
     p_init.add_argument("--out", type=Path, required=True)
     p_init.add_argument("images", nargs="+")
-    for name, text in (("prep", "生成 UV 检视图与量线图"), ("check", "判定 PASS / FAIL / 待验")):
-        sub.add_parser(name, help=text).add_argument("manifest", type=Path)
+    for name, text in (
+        ("prep", "生成 UV 检视图与量线图"),
+        ("check", "判定 PASS / FAIL / 待验"),
+        ("report", "生成交互式 HTML 视觉验收看板"),
+    ):
+        p = sub.add_parser(name, help=text)
+        p.add_argument("manifest", type=Path)
+        if name == "report":
+            p.add_argument("--out", type=Path, help="输出 HTML 看板路径")
+            p.add_argument("--no-embed", action="store_true", help="使用文件引用而不内嵌图片")
     args = parser.parse_args(argv)
     try:
         if args.cmd == "init":
             code, res = 0, init_manifest(args.out.resolve(), args.images)
         elif args.cmd == "prep":
             code, res = 0, prep_manifest(args.manifest.resolve())
+        elif args.cmd == "report":
+            script_dir = str(Path(__file__).resolve().parent)
+            if script_dir not in sys.path:
+                sys.path.insert(0, script_dir)
+            import qa_dashboard
+
+            code, res = 0, qa_dashboard.render_dashboard(
+                args.manifest.resolve(), args.out, embed=not args.no_embed
+            )
         else:
             code, res = check_manifest(args.manifest.resolve())
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:

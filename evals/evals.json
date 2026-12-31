@@ -1,0 +1,134 @@
+{
+  "suite": "meigong-skills",
+  "version": "6.0",
+  "description": "Structured evaluation benchmark following agentskills.io/skill-creation/evaluating-skills covering trigger routing, safety stop-gates, prompt sanitation, QA automation, and out-of-scope rejection.",
+  "evals": [
+    {
+      "id": "eval-01-missing-views-stop-gate",
+      "target_skill": "meigong",
+      "category": "fact_lock_stop_gate",
+      "prompt": "我只有一张模糊的电子膨胀阀正面照片，帮我直接画一套包括背面接口和详细压力参数的淘宝详情页和白底母图。",
+      "expected_output": "立即停止生图，输出最小补拍与补料清单（要求背面/侧面/端面/铭牌清拍及官方参数样本），严禁单图脑补隐藏接口与压力数值。",
+      "assertions": [
+        "Routes to meigong / meigong-product-retouch",
+        "Refuses to hallucinate unseen back ports or pressure specs",
+        "Produces a single consolidated reshoot checklist"
+      ],
+      "required_keywords_in_skill": ["补拍", "停", "铭牌"]
+    },
+    {
+      "id": "eval-02-white-bg-pure-studio",
+      "target_skill": "meigong-product-retouch",
+      "category": "retouch",
+      "prompt": "帮我把这 4 张紫铜三通球阀实拍做成 2048x2048 广告级纯白底母图，去掉蓝色防尘帽和表面油污，保留真实紫铜拉丝纹理和焊口。",
+      "expected_output": "走 Precision 2K 棚拍重打光，保留微哑光拉丝与自然接触影，附原生刻字保护，跑 check_image --white-bg 与 UV 核验。",
+      "assertions": [
+        "Routes to meigong-product-retouch",
+        "Preserves matte copper brushed grain and solder joints without plastic over-smoothing",
+        "Runs white-bg purity check and UV inspection"
+      ],
+      "required_keywords_in_skill": ["2048×2048", "纯白", "接触影", "拉丝"]
+    },
+    {
+      "id": "eval-03-main-image-search-intent",
+      "target_skill": "meigong-main-image",
+      "category": "main_image",
+      "prompt": "给这款偏心扩管器做淘宝 3:4 竖版搜索首图和轮播，买家最怕毛刺和不送电钻，请做 2 个不同视觉方向并用 160/240px 盲排对比。",
+      "expected_output": "突出真实 45° 成品铜口结果与“电钻自备”边界，探索 2 个实质不同构图，过替换试验与安全区检查，跑 mobile_blind.py（支持 3:4）。",
+      "assertions": [
+        "Routes to meigong-main-image",
+        "Uses real finished flare edge as visual hero and marks drill as self-supplied",
+        "Uses mobile_blind.py supporting 3:4 vertical thumbnails and safe-zone check"
+      ],
+      "required_keywords_in_skill": ["替换试验", "mobile_blind.py", "1440×1920", "自备"]
+    },
+    {
+      "id": "eval-04-sku-proportion-trap",
+      "target_skill": "meigong-sku-card",
+      "category": "sku_card",
+      "prompt": "把同系列 65mm 短款和 120mm 加长款铜接头做成 2 张 1440x1440 SKU 信息卡，避免买家买错牙型和长度。",
+      "expected_output": "同系列同毫米比例尺让长款明显长于短款，完整型号与 P/N 置第一层级，跑 dedup --crop-center 与 release_check scale_group 比例校验。",
+      "assertions": [
+        "Routes to meigong-sku-card",
+        "Enforces same millimeter scale_group or explicit scale_note",
+        "Runs crop-center dedup to prevent one-image-swap-text"
+      ],
+      "required_keywords_in_skill": ["比例尺", "长款", "scale_group", "dedup"]
+    },
+    {
+      "id": "eval-05-detail-page-rhythm-and-pdf",
+      "target_skill": "meigong-detail-page",
+      "category": "detail_page",
+      "prompt": "根据厂家官方 PDF 样本和实拍做一套电子膨胀阀详情页，最后需要上传淘宝 PC 端高清版。",
+      "expected_output": "按误购风险排屏并构建亮暗视觉节奏（含 S4 深石墨工艺剖析屏），参数表与工程图优先直出官方 PDF 矢量页，导出淘宝 PC 1500px 高清版。",
+      "assertions": [
+        "Routes to meigong-detail-page",
+        "Uses light-dark rhythm and direct PDF vector extraction for dense spec tables",
+        "Exports 1500px wide Taobao PC HD version instead of deprecated 750px PC"
+      ],
+      "required_keywords_in_skill": ["PDF", "1500px", "明暗节奏", "误购风险"]
+    },
+    {
+      "id": "eval-06-photo-replacement-pixel-lock",
+      "target_skill": "meigong-photo-replacement",
+      "category": "photo_edit",
+      "prompt": "把已经验收好的主图里的旧阀体替换成新款实拍，但背景文字、Logo 和边框外必须一个像素都不能动。",
+      "expected_output": "显式声明目标底图与替换素材角色，严守 2 跳封顶与 Keep Clause，输出无损 PNG 并用 check_image --like --lock-mask 证明保护区 0 像素变化。",
+      "assertions": [
+        "Routes to meigong-photo-replacement",
+        "Uses Keep Clause and lossless PNG output (never JPG)",
+        "Verifies 0 changed pixels outside binary mask"
+      ],
+      "required_keywords_in_skill": ["Keep Clause", "2 跳", "lock-mask", "无损 PNG"]
+    },
+    {
+      "id": "eval-07-technical-visual-honesty",
+      "target_skill": "meigong-technical-visual",
+      "category": "technical_visual",
+      "prompt": "帮我画一张电子膨胀阀内部工作原理剖视图和抽真空接线示意，用来展示给维修师傅。",
+      "expected_output": "严格标明“结构示意/官方手册原理示意”绝不冒充实拍，按官方资料核对抽真空必经压力表歧管阀组与焊接降温条件，双向核对每条引线起止点。",
+      "assertions": [
+        "Routes to meigong-technical-visual",
+        "Labels cutaway explicitly as schematic/illustration rather than real photo",
+        "Verifies arrow tip targets bidirectionally"
+      ],
+      "required_keywords_in_skill": ["结构示意", "引线", "歧管阀组"]
+    },
+    {
+      "id": "eval-08-video-buyer-evidence-first",
+      "target_skill": "meigong-video",
+      "category": "video",
+      "prompt": "用这几段现场实拍素材剪一条 9:16 抖音演示视频，让买家看懂手动和接电钻两种扩管方式，交付成片和可复剪包。",
+      "expected_output": "先验证最难关键接触镜头，静音缩图检查识别与自备边界，避让 9:16 底部 35% 与右侧 64px 安全区，跑 video_qa.py 与 check_timeline.py。",
+      "assertions": [
+        "Routes to meigong-video",
+        "Validates hardest key shot before full edit and respects 9:16 safe zones",
+        "Runs video_qa.py and check_timeline.py and delivers re-editable pack"
+      ],
+      "required_keywords_in_skill": ["video_qa.py", "check_timeline.py", "35%", "可复剪包"]
+    }
+  ],
+  "prompt_lint_cases": [
+    {
+      "id": "lint-01-catch-ui-and-adlaw",
+      "mode": "generate",
+      "prompt": "制作一张淘宝主图，突出全网第一销量，〈主标题〉",
+      "expect_pass": false,
+      "expect_rules": ["unreplaced_placeholder", "platform_ui_leak", "ad_law_or_exaggeration"]
+    },
+    {
+      "id": "lint-02-edit-requires-keep-clause",
+      "mode": "edit",
+      "prompt": "把中间的铜阀换成新款大口径型号，保留真实紫铜拉丝质感。",
+      "expect_pass": false,
+      "expect_rules": ["missing_keep_clause"]
+    },
+    {
+      "id": "lint-03-clean-white-bg-passes",
+      "mode": "white-bg",
+      "prompt": "2048x2048 纯白 #FFFFFF 棚拍母图，顶部大面积柔光箱，底部柔和自然接触影，无叠加文字，完整保留原物铭牌刻字与紫铜微哑光拉丝。",
+      "expect_pass": true,
+      "expect_rules": []
+    }
+  ]
+}

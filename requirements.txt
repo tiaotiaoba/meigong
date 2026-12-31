@@ -1,0 +1,5 @@
+# Core static image QA, white-bg check, macro compare, release gate, export pack, dashboard
+Pillow>=10.0.0
+
+# Optional: required only for meigong-video/scripts/video_qa.py frame/motion analysis
+# numpy>=1.24.0

@@ -1,0 +1,243 @@
+{
+  "schema_version": "6.0",
+  "description": "Structured e-commerce & industrial visual intelligence matrix mapping product categories, materials, lighting spaces, and platform hard constraints to actionable production decisions.",
+  "spaces": {
+    "S1_pure_white": {
+      "name": "S1 极白无影棚",
+      "hex_range": ["#FFFFFF", "#FAFAFA"],
+      "best_for": ["2K白底母图", "Amazon主图", "多款对比底图"],
+      "lighting": "大面积顶部柔光箱 + 两侧柔和反光板，底部保留自然多层柔和物理接触影，外缘收口 #FFFFFF",
+      "risk": "边缘灰边、白晕或人工椭圆死影"
+    },
+    "S2_ice_mist_blue": {
+      "name": "S2 冰雾蓝建筑斜光",
+      "hex_range": ["#E6F1F8", "#F7FAFD"],
+      "best_for": ["紫铜/黄铜制冷配件", "阀门/泵类主图", "冷暖互补高点击首图"],
+      "lighting": "45° 建筑窗光斜切 + 柔白补光，用冷调背景反衬紫铜/黄铜暖金属色",
+      "risk": "色温过蓝导致白件发青或银焊口失真"
+    },
+    "S3_swiss_warm_white": {
+      "name": "S3 瑞士暖白画册纸感",
+      "hex_range": ["#F6F4EF", "#ECE8DF"],
+      "best_for": ["SKU 信息卡", "选型对照屏", "高信任工业品画册主图"],
+      "lighting": "均匀漫射软光 + 清晰微对比，突出字形层级、参数对齐与工业克制感",
+      "risk": "暖色偏黄显旧、暗部发灰"
+    },
+    "S4_graphite_copper_dark": {
+      "name": "S4 德系深石墨暖铜暗调",
+      "hex_range": ["#1E2228", "#2A3038"],
+      "best_for": ["细节工艺剖析屏", "紫铜/黄铜/不锈钢旗舰首图", "详情页明暗节奏反差屏"],
+      "lighting": "主雕塑光勾勒金属拉丝 + 必补干净冷白/冷灰轮廓背光拉开黑件与线束边缘",
+      "risk": "背景灰白云团、黑塑料油光、黑件融进背景（必须跑 UV 1.55x/1.35x 核验）"
+    }
+  },
+  "categories": {
+    "hvac_valve": {
+      "label": "制冷阀门 / 电子膨胀阀 / 电磁阀",
+      "aliases": ["valve", "eev", "solenoid", "膨胀阀", "电磁阀", "三通阀", "球阀", "阀门", "制冷配件"],
+      "buyer_anxiety": "买错型号后缀、管型（直口/扩口/焊接）不符、烧坏或混用线圈",
+      "hero_evidence": "完整型号与后缀 + 真实管口布局与倒角 + 线圈防混边界",
+      "recommended_spaces": ["S2_ice_mist_blue", "S4_graphite_copper_dark", "S3_swiss_warm_white"],
+      "typography": "锋利工业无衬线 + 等宽数字 (tabular-nums)，完整型号后缀放第一层级",
+      "forbidden": [
+        "省略型号后缀或用系列名替代单款",
+        "把固定管型写成可选",
+        "把长款画成和短款一样粗短",
+        "在线圈或阀体空白面擅自加印装饰字"
+      ],
+      "gotchas": [
+        "必须同时核验进出管口朝向、扩口/焊接口形式和侧口有无；若某款无侧口，封面禁写全系三通",
+        "电子膨胀阀/电磁阀焊接指引须核对原厂拆线圈降温与充氮条件，不可照相似件猜填",
+        "同系列不同通径 SKU 卡需使用相同毫米比例尺，或明确标出各卡独立缩放"
+      ]
+    },
+    "precision_tool": {
+      "label": "专业工具 / 扩管器 / 割刀 / 扳手",
+      "aliases": ["tool", "flaring", "cutter", "wrench", "工具", "扩管器", "割刀", "涨管器", "扳手"],
+      "buyer_anxiety": "不好用、加工边缘毛刺、误以为套装自带电钻或辅助耗材",
+      "hero_evidence": "真实成品结果特写（如 45° 均匀铜口）+ 核心机构特写 + 自备件边界",
+      "recommended_spaces": ["S4_graphite_copper_dark", "S2_ice_mist_blue", "S3_swiss_warm_white"],
+      "typography": "高张力工业粗黑体/切角体 + 极简动词短句，结果优先于口号",
+      "forbidden": [
+        "用虚假渲染成品冒充实拍加工效果",
+        "把需另购的电钻/电池画成随货标配",
+        "虚构省力倍数、加工速度或使用寿命"
+      ],
+      "gotchas": [
+        "成品效果（例如完美喇叭口）往往比整机全景更抓手机搜索第一眼",
+        "手部与工具接触点严禁出现假接触或额外手指/零件，文字必须避开关键作业区",
+        "单品链接若用演示用具（如电钻）演示双用法，第一次出现即须标明自备"
+      ]
+    },
+    "pipe_adapter": {
+      "label": "管路转接件 / 接头 / 弯头 / 堵头",
+      "aliases": ["adapter", "fitting", "connector", "joint", "接头", "转接件", "弯头", "变径", "三通", "铜接头"],
+      "buyer_anxiety": "公母牙型（SAE/NPT/G/M）、口径英制公制对不上、装机方向搞反",
+      "hero_evidence": "能看清端面与内外牙的端口视角 + 就近原始单位标注 + 装机叠装关系",
+      "recommended_spaces": ["S3_swiss_warm_white", "S2_ice_mist_blue", "S1_pure_white"],
+      "typography": "瑞士工程无框对齐排版，英制分数与毫米单位就近贴靠对应端口",
+      "forbidden": [
+        "单面斜拍脑补背面隐藏端接口",
+        "混淆公称通径、管外径与螺纹规格",
+        "用无依据换算值替代原厂标称规格"
+      ],
+      "gotchas": [
+        "螺纹、内牙被防尘帽遮挡时必须换已核实的拆帽实拍，不可用引线指向帽盖",
+        "同系列细小口径与大口径同比例尺过小时，加一块同比例端口端面局部对比",
+        "长款/加长款必须实测成图长宽比，防模型习惯性画短画粗"
+      ]
+    },
+    "pump_motor": {
+      "label": "排水泵 / 真空泵 / 风机 / 电机",
+      "aliases": ["pump", "motor", "fan", "vacuum", "排水泵", "真空泵", "风机", "电机", "水泵"],
+      "buyer_anxiety": "分体/多件数不清一单到手几件、电压 220V/380V 买错、扬程流量虚标",
+      "hero_evidence": "主附关系清晰 + 逐件点数 + 铭牌电压/核心参数可核对 + 外伸线缆自然收口",
+      "recommended_spaces": ["S2_ice_mist_blue", "S1_pure_white", "S4_graphite_copper_dark"],
+      "typography": "清晰型号主体 + 电压/规格高反差标识，绝不把电压缩成角落小字",
+      "forbidden": [
+        "双型号同框却未标“单台可选”导致误认一单两台",
+        "线缆在画布中间悬空截断",
+        "混用工作压力、试验压力与极限耐压"
+      ],
+      "gotchas": [
+        "装箱清单图必须逐件核对实物件数，排查箱内外重复配件",
+        "黑壳/黑线束占比高时，暗调必补冷灰轮廓背光，防 160px 缩图糊成一团",
+        "电压与接线方式只采信官方铭牌或手册，冲突时立即阻断并标待核"
+      ]
+    },
+    "hardware_kit": {
+      "label": "分体 / 多件套装 / 维修组合",
+      "aliases": ["kit", "set", "bundle", "combo", "套装", "组合", "全套", "维修套装"],
+      "buyer_anxiety": "一单到底包含哪些件、箱内外是否重复计算、不同配置 SKU 差别在哪",
+      "hero_evidence": "主次分明的全家福排布 + 逐件点数核验 + 缺失/另购件明确边界",
+      "recommended_spaces": ["S3_swiss_warm_white", "S1_pure_white", "S2_ice_mist_blue"],
+      "typography": "配置代号与件数并重，差异件用位置对齐而非廉价边框高亮",
+      "forbidden": [
+        "重复渲染同一个配件导致点数虚增",
+        "拿高配全家福冒充低配基础款 SKU",
+        "不同配置换文字不换实物构图"
+      ],
+      "gotchas": [
+        "全家福/复杂 SKU 图最容易比单品图显灰显脏，交付前必做同套横向显脏扫描",
+        "多规格套装图交付前必跑 set_dedup.py 排除一图换字"
+      ]
+    },
+    "general_ecommerce": {
+      "label": "通用电商消费品 / 小家电 / 3C / 家居",
+      "aliases": ["consumer", "appliance", "3c", "home", "beauty", "通用电商", "小家电", "消费品", "数码", "家居"],
+      "buyer_anxiety": "实物与网图色差/尺寸不符、核心卖点不直观、使用场景脱离真实生活",
+      "hero_evidence": "真实机身材质质感 + 直观比例参照 + 单一核心卖点视觉化",
+      "recommended_spaces": ["S3_swiss_warm_white", "S1_pure_white", "S2_ice_mist_blue", "S4_graphite_copper_dark"],
+      "typography": "杂志级大字呼吸感，同屏字体 ≤2 种、字级 ≤3 级、有彩色 ≤3 个",
+      "forbidden": [
+        "在 AI 提示词里写入平台名/促销角标词导致生成假 UI 贴纸",
+        "过度塑料磨皮丢失真实材质纹理",
+        "使用广告法违禁绝对化用语（全网第一/最好/根治等）"
+      ],
+      "gotchas": [
+        "先查目标平台安全区（淘宝活动角标、TikTok 底部 35% 与右侧 64px 遮挡区、Amazon 纯白底零文字）",
+        "保护产品原生包装文字，禁止让“无叠加文字”指令误删包装印刷字"
+      ]
+    }
+  },
+  "materials": {
+    "copper_brass": {
+      "label": "紫铜 / 黄铜",
+      "aliases": ["copper", "brass", "紫铜", "黄铜", "铜"],
+      "lighting_rule": "大面积柔和侧顶光保留微哑光金属拉丝、真实银焊口与铸造暗部；搭配冰雾蓝或深石墨拉冷暖对比",
+      "avoid": "过度磨皮电镀镜面化、塑料感假亮金、洗掉真实焊痕与车削纹"
+    },
+    "matte_black": {
+      "label": "黑塑料 / 尼龙 / 黑氧化铝",
+      "aliases": ["black", "plastic", "nylon", "anodized", "黑塑料", "尼龙", "黑氧化铝", "黑线圈"],
+      "lighting_rule": "大面积极柔和散射光呈现干爽细喷砂哑光颗粒；暗底必补冷灰轮廓背光分离边缘",
+      "avoid": "湿塑料油光、白灰噪点颗粒、暗部死黑吞掉轮廓与刻度"
+    },
+    "brushed_steel": {
+      "label": "拉丝不锈钢 / 铝合金",
+      "aliases": ["steel", "stainless", "aluminum", "不锈钢", "铝合金", "金属"],
+      "lighting_rule": "渐变柔光板勾勒金属拉丝方向与倒角高光，保留激光刻字清晰对比",
+      "avoid": "指纹油渍污斑、过曝白死丢失激光刻字、整件统一塑料灰"
+    },
+    "chrome_mirror": {
+      "label": "电镀镜面 / 抛光金属",
+      "aliases": ["chrome", "mirror", "polish", "电镀", "镜面"],
+      "lighting_rule": "用黑白柔光旗板构造干净线性反射过渡，保持镜面通透无杂乱倒影",
+      "avoid": "环境杂物倒影、脏灰斑块、把镜面强行磨成哑光"
+    },
+    "glass_acrylic": {
+      "label": "玻璃 / 透明亚克力 / 液位视镜",
+      "aliases": ["glass", "acrylic", "transparent", "玻璃", "亚克力", "视镜", "透明"],
+      "lighting_rule": "边缘勾边光表现折射厚度与通透感，保留内部液位/结构清晰度",
+      "avoid": "雾蒙蒙发灰、丢失透明度、内部结构扭曲变形"
+    },
+    "cable_rubber": {
+      "label": "橡胶 / 软管 / 线缆",
+      "aliases": ["cable", "rubber", "hose", "线缆", "软管", "橡胶", "线束"],
+      "lighting_rule": "柔和漫射光保留干爽橡胶质感，延伸线缆按授权自然齐边出画或完整盘绕",
+      "avoid": "在画布内半空突然截断、线束打油光、融进深色背景"
+    }
+  },
+  "platforms": {
+    "taobao_tmall": {
+      "label": "淘宝 / 天猫",
+      "main_1_1": "1440x1440",
+      "main_3_4": "1440x1920",
+      "detail_mobile": "1752x2336 (export 750px wide for legacy mobile if required)",
+      "detail_pc": "1500px wide HD (PC 750px deprecated)",
+      "safe_zones": "四边留白 >=6%；避开左上/左下/右下大促与包邮角标区（约 12%-15% 角落区）",
+      "text_policy": "允许高识别核心卖点字，严禁广告法极限词；白底第五张/母图要求纯白无字",
+      "thumbnail_test": [160, 240]
+    },
+    "pdd": {
+      "label": "拼多多",
+      "main_1_1": "1440x1440 (min 800x800)",
+      "detail_mobile": "750px-1200px wide",
+      "safe_zones": "四边留白 >=6%；底部 12% 避开百亿补贴/价格标签条",
+      "text_policy": "高对比大字直给品类与规格差异，严禁虚假促销角标与绝对化用语",
+      "thumbnail_test": [160, 240]
+    },
+    "jd_1688": {
+      "label": "京东 / 1688",
+      "main_1_1": "1440x1440 (min 800x800)",
+      "detail_pc": "1500px wide (or 790px/990px per store spec)",
+      "safe_zones": "四边留白 >=5%；1688 工业品强调完整型号、起订/规格清晰与原厂参数表",
+      "text_policy": "严禁盗用品牌标；参数与实拍高度一致，突出型号 P/N 与选型表",
+      "thumbnail_test": [160, 240]
+    },
+    "amazon": {
+      "label": "Amazon (US/EU/JP)",
+      "main_1_1": "2000x2000 (min 1000x1000 for zoom)",
+      "detail_aplus_standard": "970x600",
+      "detail_aplus_premium": "1464x600",
+      "safe_zones": "Main Image: 100% pure white #FFFFFF background, product fills ~85% of frame, ZERO overlay text/badges/watermarks (native packaging print preserved)",
+      "text_policy": "Main image forbids ALL overlay text/graphics; secondary slots & A+ allow clean typography and spec charts",
+      "thumbnail_test": [160, 240]
+    },
+    "tiktok_shop": {
+      "label": "TikTok Shop / 抖音电商",
+      "main_1_1": "1440x1440",
+      "video_vertical": "1080x1920 (9:16)",
+      "safe_zones": "9:16 竖屏：底部 35% 避开标题/购物车遮挡，右侧 >=64px 避开点赞评论图标，顶部 10% 避开状态栏",
+      "text_policy": "禁跨平台水印、禁二维码、强调真实动作与首 2 秒结果直给",
+      "thumbnail_test": [160, 240]
+    },
+    "shopify_dtc": {
+      "label": "Shopify / 独立站",
+      "main_1_1": "2048x2048",
+      "main_4_5": "1440x1800",
+      "banner_desktop": "1920x1080",
+      "safe_zones": "保持品牌统一留白与色板，支持 WebP/JPEG 轻量交付与 2K 原稿留档",
+      "text_policy": "画册级低噪克制，减少营销贴纸，注重材质与真实场景信任",
+      "thumbnail_test": [160, 240]
+    },
+    "xiaohongshu": {
+      "label": "小红书",
+      "main_3_4": "1440x1920 (3:4)",
+      "main_1_1": "1440x1440",
+      "safe_zones": "3:4 首图上下留白 >=8%，避开底部标题与互动条",
+      "text_policy": "去硬广感，强化实拍质感、对比结果与轻杂志感标题",
+      "thumbnail_test": [160, 240]
+    }
+  }
+}
