@@ -1,0 +1,30 @@
+{
+  "name": "meigong-skills",
+  "owner": {
+    "name": "tiaotiaoba",
+    "url": "https://github.com/tiaotiaoba/meigong"
+  },
+  "metadata": {
+    "description": "Industrial & E-Commerce Visual Production Agent Skills Suite (V6.0) — Truth-locked product retouch, main images, detail pages, SKU cards, photo replacement, technical visuals, video direction, and hash-bound QA release gates.",
+    "version": "6.0.0",
+    "homepage": "https://github.com/tiaotiaoba/meigong"
+  },
+  "plugins": [
+    {
+      "name": "meigong",
+      "description": "Complete 8-skill e-commerce & industrial visual design suite with deterministic QA, prompt linting, multi-platform export, and HTML QA dashboard.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./meigong",
+        "./meigong-product-retouch",
+        "./meigong-main-image",
+        "./meigong-detail-page",
+        "./meigong-sku-card",
+        "./meigong-photo-replacement",
+        "./meigong-technical-visual",
+        "./meigong-video"
+      ]
+    }
+  ]
+}

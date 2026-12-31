@@ -1,71 +1,86 @@
 ---
 name: meigong
-description: 工业品与电商静态商品图制作、选版、返修和复盘。统筹白底、主图、SKU、详情、实拍替换和技术图，按实物证据选用 GPT Image 2 与 Nano 3，核对跨图选型、缩图识别与交付版本。纯插画、纯提示词模板和视频另行处理。
+description: 工业品与电商商品视觉总控与全链路验收。统筹白底精修、搜索主图、详情页、SKU信息卡、实拍替换、技术视觉与跨平台规范导出，按实物证据执行双角色引擎分工、提示词合规预检、双轨红队终审与哈希绑定放行看板。适用于多图位联动、选版复盘与整套交付；纯插画和单做视频分别交外部工具或 meigong-video。
+license: MIT
+compatibility: Works with Claude Code, OpenAI Codex, Antigravity, Cursor, Windsurf, and Gemini CLI. Local QA scripts require Python 3.10+ and Pillow>=10 (no NumPy required for static image checks).
+metadata:
+  author: tiaotiaoba
+  version: "6.0"
+  suite: meigong
+  category: orchestration
 ---
 
-# 美工总控 V5.2
+# 美工总控 V6.0（Industrial & E-Commerce Visual Orchestrator）
 
-> 放行检查脚本：`scripts/release_check.py`。
+> **统一 CLI**：`python3 scripts/meigong_cli.py <recommend|contact|lint-prompt|check|macro|safe-zone|dedup|blind|release|dashboard|export>`
 
-## 一、买家如何选对
+## 一、核心原则：事实锁死 × 审美解放 × 三层分离
 
-先查本次原件和同款资料，再用一句话定下这张图要回答的问题。复盘只读已有材料，不自动开新图。
+开工前先用一句话定下本套图要回答的购买决策问题（复盘只读已有材料，不自动开新图）：
 
 > **买家手头有什么 → 想解决什么现场问题 → 哪一个误判会买错/退货 → 画面哪一处可见实物证据让他自己拿主意？**
 
-| 购买障碍 | 买家最怕 | 第一眼必须看见的证据 | 严禁的表达 |
-| :--- | :--- | :--- | :--- |
-| 维修替换件 | 买错后缀、管型不符、烧线圈 | 完整型号后缀 + 真实管口布局 + 线圈防混 | 省略后缀、把固定管型写成“可选” |
-| 专业工具 | 不好用、以为套装自带电钻 | 真实成品结果 + 核心机构特写 + 自备边界 | 夸张假成品、把另购电钻画成标配 |
-| 管路转接件 | 公母牙型、口径对不上 | 能看见端面的端口视角 + 就近单位标注 + 装机叠装逻辑 | 单面斜拍脑补隐藏端接口 |
-| 分体 / 多件套装 | 数不清一单到手几件 | 主附关系清晰 + 逐件点数 + 单台可选标识 | 双型号同框被误认一单两台 |
+**三层严格分离（绝不可互相抵销）**：
+1. **真实性与结构文字**（一票否决 — 结构/型号/件数/比例错即 FAIL）
+2. **审美张力与设计高级感**（放手大胆 — 拒绝机械网格与 PPT 卡片感）
+3. **线上实测点击 / 转化**（无同口径流量数据绝不推断转化提升）
 
-**三层严格分离（不可互相抵销）**：
-1. **真实性与结构文字**（一票否决）
-2. **审美张力与设计高级感**（放手大胆）
-3. **线上实测点击 / 转化**（无同口径数据不推断）
+## 二、标准执行流程（Plan → Validate → Execute → Gate）
 
-## 二、核心取舍：事实锁死 × 审美解放
+```text
+Progress Checklist:
+- [ ] Step 1 锁事实与范围：体检素材 (contact) → 查决策矩阵 (recommend) → 填 Fact Sheet；缺关键视角立即停在索料
+- [ ] Step 2 写提示词并预检：先写 Product Identity Lock + 5S+R → 跑 lint-prompt 拦截占位符/平台UI泄露/广告法极限词
+- [ ] Step 3 双角色引擎制作：Explorer 探索方向 → 仅带干净实拍交 Precision 引擎做 2K 精化（同底最多 2 跳）
+- [ ] Step 4 双轨盲审与放行：check + macro + safe-zone + dedup + blind → release init/prep/check/report (HTML 看板)
+- [ ] Step 5 多平台诚实交付：export 派生目标平台包（SHA-256 清单）→ 按模板输出诚实交付说明
+```
 
-- **实物和文字按证据锁定**：
-  - 缺关键视角（多面工业品 `<3` 视角、缺铭牌/参数/原片模糊）**立即停在索料**，一次列出可照拍补拍清单，严禁单图脑补。
-  - 证据优先级：**本款实物和铭牌核外观与标识，匹配完整后缀的官方资料核技术字段。历史参考只作查找线索**；冲突只阻断相关字段，不猜值。
-  - 有实拍必走图生图，禁纯文生图画真实商品；禁止拿失败稿链式叠改（同底最多 **2 跳**）。
-  - 主图/详情/SKU 创意稿默认带实拍参考**整张模型直出**（标题、字形、构图、布光同画共生）。同类问题连败 2 次止损换思路，**严禁静默转 Pillow / HTML / SVG 拼版**（仅用户明示可编辑排版或锁像素回贴时使用确定性工具）。
-- **根据购买问题选择设计**：
-  - 避免机械网格、凑页数和 PPT、网页卡片或后台表格感。每一屏增加一个买家可用的判断。
-  - 可从实物轮廓、轴向或流向组织大字和留白。字与物可前后穿插，型号、文案和关键部件保持完整。选型页让实物差异靠近对应规格，密集尺寸按需要保留官方原图，风格随品类开放。
-  - 细则见 [大胆审美与高级设计](references/art-direction.md) 与 [品牌实战经验库](references/brand-playbook.md)。
+1. **锁事实与素材体检**：
+   - 先读 [用户偏好](references/preferences.md) 与 [品牌实战库](references/brand-playbook.md)。
+   - 运行 `python3 scripts/meigong_cli.py contact work/contact.png <素材目录>` 生成带清晰度/分辨率告警的总览图；运行 `python3 scripts/meigong_cli.py recommend --category <品类> --material <材质> --platform <平台>` 提取品类避坑与布光方案。
+   - 按 [事实锁定表模板](assets/templates/fact-sheet.md) 绑定「SKU 完整后缀 → 对应原件 → 核准参数与页码 → 允许逐字文案 → 到手/自备清单」。
+   - **停工红线**：多面工业品实拍 `<3` 视角、关键端口/铭牌被遮挡或模糊，**立即停在索料**，按 [最小补拍清单](assets/templates/reshoot-checklist.md) 一次列全最少补拍项，严禁脑补。
+2. **发图前提示词预检**：
+   - 遵循 [提示词架构与合规规范](references/prompt-architecture.md)，首段写死 **Product Identity Lock**，正向描述材质与布光。
+   - 发图前运行 `python3 scripts/meigong_cli.py lint-prompt --text "..." --mode <generate|edit|white-bg> --protected <品牌/型号>`，确保 0 占位符、0 平台/UI 泄露词、0 广告法极限词。
+3. **双角色引擎分工**：
+   - 详细适配见 [双角色引擎路由](references/engine-routing.md)。
+   - 方向开放的新主图/详情首屏：用 **Explorer 引擎**探索 2–3 个本质不同方向；胜出后**只带干净实拍原片**交 **Precision 引擎**做原生 2K 精化（概念稿不进参考列表防继承畸变；精化版缩图退步则交已合格原稿）。
+   - 白底母图、定调精化与批量 SKU：直接带对应干净实拍走 **Precision 引擎** 2K 直出。有实拍必走图生图；同底局改最多 **2 跳**，同类问题连败 2 次止损换思路，严禁静默转本地拼图冒充模型直出。
+   - 未经当轮明确许可，禁止付费升级、静默换模或跨机共享/对外发布。
+4. **双轨盲审与哈希放行**：
+   - 细则见 [双轨终审与诚实交付](references/qa-and-redteam.md)。
+   - **没有放行记录，不得写“通过”或“0 硬伤”**。执行 `release init → prep → check → report` 留下四样证据（参数逐格对照、长宽比实测、UV×1.55/1.35 检视图、独立盲审原文）及交互式 HTML 看板。
+   - 终审与返修复审必须新起全新、无制作上下文的同级主力视觉盲审（严禁复用制作会话或降级轻量模型），过 **闸门 A（UV 洁净去油清晰）× 闸门 B（400% 微距结构 + 逐字文案 + 套装件数 + 160/240px 缩图双问）**。
+5. **多平台规范导出与诚实交付**：
+   - 目标规格见 [多平台硬规格与安全区](references/platform-specs.md)，用 `export` 一键派生各平台上传包并留存 `delivery_manifest.json`。
+   - 原件只读、过程与成品分目录、保留旧版。按 [诚实交付模板](assets/templates/delivery-note.md) 汇报，严禁“100%还原”“零差异”等夸大词。
 
-## 三、一线实战闭环
+## 三、高频避坑（Gotchas）
 
-1. **先锁范围**。查 [已确认偏好](references/preferences.md)。偏好中的 SIFT+LAB 仅为极细铭牌校准选项，须符合路由中的授权、配准和复验条件。多款按完整后缀记「同款原件和页码 → 关键差异与例外 → 允许逐字出现的文案和单位 → 涉及店铺与图位」。看不见的部位记未知。缺关键依据先索原件，再按 你的补拍要求清单 一次列最少补拍项。历史选版只借设计。
-2. **按任务选模型**。按 [双引擎操作与提示示例](references/engine-routing.md) 的 5S+R 组织。
-   - 新主图或详情方向开放，用 Magpie `codex/gpt-image-2`、`quality="high"` 探索不同买家问题与图文关系。看缩图能否说对品类、差异和到手件数。只带走胜出设计语言。重点主图和详情默认再接 Nano 3 精化；接力版缩图不如已合格的 GPT 稿时，交 GPT 原稿。
-   - 有定调、白底、精化或批量变体，直接带该款干净实拍用 Magpie `google/models/gemini-nano-banana-3`、`resolution="2K"`。禁止 GPT 重绘写实白底。优先试结构最难或最易误购的一张，核实物和缩图都过再并行。局改只改指定范围，不扩案。
-   - 同款双店首图按各店定调显著区分，逐店核 SKU 范围。结构、参数和适用条件取同一依据。已指定模型不得偷换，费用未核清不提交，未经当轮明确许可禁付费 API、积分和更高档位。
-3. **单图和全套分开验**。按 [双轨终审与跨图核对](references/qa-and-redteam.md) 逐项执行。
-   - **没有放行记录，不得写“通过”或“0 硬伤”**。用 `scripts/release_check.py` 留下四样证据：画面参数与依据逐格对照、长宽比实测、UV 检视图、独审原文。缺一样写“待验”，图改过就重审。
-   - 先跑 `scripts/check_image.py`，带原件并排检查交付版。对整套从最小规格、例外款和易混后缀反查首图、轮播、SKU、详情及各店导出。封面承诺须适用于画面覆盖的每款，漏一处就退回相关图。局改复核框外和关联图位。
-   - 首轮提示词前置**三防**（保留真实材质，控制油光、灰斑、发糊）；暗底补冷白轮廓背光。
-   - 终审与返修复审**必须新起一次性 `Model: "inherit"` 独立盲审**（严禁复用旧代理，严禁降级 `flash` / `flash_lite`）。
-   - **闸门 A（UV 提亮 亮度×1.55 / 对比×1.35 查底污油光清晰）× 闸门 B（400% 微距结构 + 逐字文案 + 套装件数 + 240px/160px 缩图双问）** 同等一票否决；工业品另做原生细节复核。
-4. **交付及复盘**。每个店铺、商品、图位和尺寸只指定一个有效版本。区分新制、沿用、隔离、缺图与待验，保留旧版。记录首验硬伤、纠偏动作和复验结果。复盘时分开统计创意稿与交付稿，未做对照不推断模型优劣。发布、覆盖和跨机共享均须授权。
-   - 默认交付规格：`1:1` 主图/SKU **`1440×1440`**（留 2K 原稿）、`3:4` 竖版主图 **`1440×1920`**、2K 广告级白底母图 **`2048×2048`**、详情竖版 **`1752×2336` (3:4)**（个别等宽长屏可用 `1440×2160`）+ 淘宝 PC 端 **`1500px`** 宽高清版（取消 PC `750px` 版；手机端不变）。
-   - 精放降噪默认 `realesrgan-x4plus` 后 Lanczos 缩回。分块大小按本机显卡实测，输出须解码核尺寸。
-   - 原件目录只读；过程与成品分目录存放，不覆盖旧版。跨机或团队共享须明确授权。
-   - 交付说明坚持诚实措辞：`已核对：…；未核对或有差异：…`，禁写“100%还原”。
+- **绝不把概念探索稿放进 2K 精化参考图**：否则畸变接口会被精化引擎忠实继承。
+- **长款画成短款**：模型天然爱把细长工业件画粗短，必须实测成图长宽像素比并跑 `release_check.py`。
+- **一图换字与双型号误读**：多 SKU 必跑 `dedup`（SKU 卡加 `--crop-center 0.65`）；双型号同框必标“单台可选”，演示用电钻等另购件必标“自备”。
+- **“无叠加字”误删产品原标**：要求无字白底时，提示词必须同步声明保留产品本体原生印刷/激光刻字。
+- **2K 大图通过 ≠ 缩版通过**：导出淘宝 PC `1500px` 或手机 `160/240px` 缩图后，必复查引线指向、连字符与小数点可读性。
 
 ## 四、按需加载导航
 
 | 专项子技能 | 职责边界 |
 | :--- | :--- |
-| `meigong-main-image` | 手机搜索首图、轮播卖点、缩图盲看 |
-| `meigong-product-retouch` | 广告级 2K 棚拍纯白底母图精修 |
-| `meigong-detail-page` | 按买错风险编排详情页、明暗节奏与原厂表直出 |
-| `meigong-sku-card` | 相邻 SKU 差异识别与无框参数对齐卡 |
-| `meigong-photo-replacement` | 实拍主体替换、定点局改与无损像素锁 |
+| `meigong-product-retouch` | 广告级 2K 棚拍纯白底母图精修与白底纯度检验 |
+| `meigong-main-image` | 手机搜索首图、轮播卖点、安全区核对与 160/240px 盲排 |
+| `meigong-detail-page` | 按误购风险排屏、明暗节奏、原厂 PDF 矢量直出与 PC 1500px 交付 |
+| `meigong-sku-card` | 相邻 SKU 差异识别、同比例尺体型核验与无框瑞士工程排版 |
+| `meigong-photo-replacement` | 实拍主体替换、定点局改、2 跳封顶与无损像素锁校验 |
 | `meigong-technical-visual` | 原理/尺寸/接线/工艺示意（严格区分实拍与示意） |
-| `meigong-video` | 电商主图视频与宣传片（移交导演） |
+| `meigong-video` | 电商主图视频、实拍演示、分镜、时间线与可复剪包交付 |
 
-**精简参考（按需读取）**：[大胆审美与高级设计](references/art-direction.md) · [品牌实战经验库](references/brand-playbook.md) · [双引擎路由与工具链](references/engine-routing.md) · [双轨终审与诚实交付](references/qa-and-redteam.md) · [用户已确认偏好](references/preferences.md)
+**核心参考（按需读取）**：
+- 创意构图与明暗美学：[大胆审美与高级设计](references/art-direction.md)
+- 平台画幅、安全区与导出预设：[多平台硬规格与安全区](references/platform-specs.md)
+- 身份锁、5S+R 与禁词净化：[提示词架构与合规规范](references/prompt-architecture.md)
+- 双引擎路由与费用门禁：[双角色引擎路由](references/engine-routing.md)
+- 双轨终审、放行门禁与复盘：[双轨终审与诚实交付](references/qa-and-redteam.md)
+- 模板与偏好：[品牌实战库](references/brand-playbook.md) · [用户偏好](references/preferences.md)

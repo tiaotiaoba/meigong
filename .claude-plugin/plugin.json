@@ -1,0 +1,34 @@
+{
+  "name": "meigong",
+  "version": "6.0.0",
+  "description": "Industrial & E-Commerce Visual Production Agent Skills Suite (8 skills + deterministic QA CLI + HTML QA Dashboard).",
+  "author": {
+    "name": "tiaotiaoba",
+    "url": "https://github.com/tiaotiaoba/meigong"
+  },
+  "homepage": "https://github.com/tiaotiaoba/meigong",
+  "repository": "https://github.com/tiaotiaoba/meigong",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "ecommerce",
+    "industrial-design",
+    "product-photography",
+    "image-generation",
+    "visual-qa",
+    "taobao",
+    "amazon",
+    "tiktok-shop",
+    "video-production"
+  ],
+  "skills": [
+    "./meigong",
+    "./meigong-product-retouch",
+    "./meigong-main-image",
+    "./meigong-detail-page",
+    "./meigong-sku-card",
+    "./meigong-photo-replacement",
+    "./meigong-technical-visual",
+    "./meigong-video"
+  ]
+}

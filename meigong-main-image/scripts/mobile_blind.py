@@ -1,16 +1,24 @@
-"""Build unlabeled, equal-width product comparisons. No source file is modified."""
+"""Build unlabeled, equal-width mobile thumbnail comparison boards (1:1, 3:4, or any consistent aspect ratio). No source file is modified."""
+from __future__ import annotations
+
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import random
 import secrets
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from PIL import Image, ImageOps
 
 
-def compare(rows, output, widths, seed):
+def compare(
+    rows: list[list[str]],
+    output: Path,
+    widths: list[int],
+    seed: int,
+    square_only: bool = False,
+) -> dict:
     n = len(rows[0])
     if n < 2 or any(len(row) != n for row in rows):
         raise ValueError("Each row needs the same number of images (at least two).")
@@ -20,61 +28,110 @@ def compare(rows, output, widths, seed):
         raise ValueError("Use distinct thumbnail widths.")
     if output.exists():
         raise FileExistsError(f"Use a new review directory: {output}")
-    # Balance old/A/B placement across rows. Only the reviewer gets the blind boards.
+
     rng = random.Random(seed)
     order = list(range(n))
     rng.shuffle(order)
     key = []
+    row_ratios: list[float] = []
+
     for i, row in enumerate(rows):
         if i and i % n == 0:
             rng.shuffle(order)
         start = i % n
         cells = []
+        expected_ratio: float | None = None
         for j in order[start:] + order[:start]:
             p = Path(row[j]).resolve(strict=True)
-            cells.append({"input": j + 1, "file": p.name,
-                          "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
+            with Image.open(p) as original:
+                im = ImageOps.exif_transpose(original)
+                w, h = im.size
+            if square_only and w != h:
+                raise ValueError(f"Square images only. Check {p.name}")
+            ratio = h / w
+            if expected_ratio is None:
+                expected_ratio = ratio
+            elif abs(ratio - expected_ratio) > 0.02:
+                raise ValueError(
+                    f"Row {i + 1} mixes different aspect ratios: {p.name} ({w}x{h})"
+                )
+            cells.append(
+                {
+                    "input": j + 1,
+                    "file": p.name,
+                    "size": f"{w}x{h}",
+                    "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                }
+            )
         if len({cell["sha256"] for cell in cells}) != n:
             raise ValueError(f"Duplicate file content in row {i + 1}")
         key.append(cells)
+        row_ratios.append(expected_ratio or 1.0)
+
     gap = 6
     output.parent.mkdir(parents=True, exist_ok=True)
+    boards: list[str] = []
     with TemporaryDirectory(dir=output.parent) as td:
         for size in widths:
-            sheet = Image.new("RGB", (n * size + (n - 1) * gap,
-                              len(rows) * size + (len(rows) - 1) * gap), "#e2e4e5")
+            row_heights = [max(1, round(size * r)) for r in row_ratios]
+            total_h = sum(row_heights) + (len(rows) - 1) * gap
+            total_w = n * size + (n - 1) * gap
+            sheet = Image.new("RGB", (total_w, total_h), "#e2e4e5")
+            y_cursor = 0
             for y, cells in enumerate(key):
+                cell_h = row_heights[y]
                 for x, cell in enumerate(cells):
                     with Image.open(rows[y][cell["input"] - 1]) as original:
                         im = ImageOps.exif_transpose(original).convert("RGBA")
-                        if im.width != im.height:
-                            raise ValueError(f"Square images only. Check {cell['file']}")
-                        im = im.resize((size, size), Image.Resampling.LANCZOS)
-                        at = (x * (size + gap), y * (size + gap))
-                        sheet.paste("white", (*at, at[0] + size, at[1] + size))
+                        im = im.resize((size, cell_h), Image.Resampling.LANCZOS)
+                        at = (x * (size + gap), y_cursor)
+                        sheet.paste("white", (*at, at[0] + size, at[1] + cell_h))
                         sheet.paste(im, at, im)
-            sheet.save(Path(td) / f"blind-{size}.png")
-        (Path(td) / "key.json").write_text(json.dumps(
-            {"seed": seed, "rows": key}, indent=2, ensure_ascii=False), encoding="utf-8")
+                y_cursor += cell_h + gap
+            board_name = f"blind-{size}.png"
+            sheet.save(Path(td) / board_name)
+            boards.append(str(output / board_name))
+        (Path(td) / "key.json").write_text(
+            json.dumps({"seed": seed, "rows": key}, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
         output.mkdir()
         for f in Path(td).iterdir():
             f.rename(output / f.name)
+    return {"output": str(output), "seed": seed, "boards": boards, "rows": len(rows)}
 
 
-def main():
+def main(argv: list[str] | None = None) -> int:
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--row", nargs="+", action="append", required=True,
-                     help="One product per row. Keep the same version order in each row.")
+    cli.add_argument(
+        "--row",
+        nargs="+",
+        action="append",
+        required=True,
+        help="One product per row (supports 1:1, 3:4, or any consistent aspect ratio per row).",
+    )
     cli.add_argument("--out", type=Path, required=True)
     cli.add_argument("--sizes", type=int, nargs="+", default=[160, 240])
     cli.add_argument("--seed", type=int)
-    args = cli.parse_args()
+    cli.add_argument(
+        "--square-only",
+        action="store_true",
+        help="Reject non-square images (legacy strict 1:1 mode).",
+    )
+    args = cli.parse_args(argv)
     try:
-        compare(args.row, args.out, args.sizes,
-                args.seed if args.seed is not None else secrets.randbits(32))
+        res = compare(
+            args.row,
+            args.out,
+            args.sizes,
+            args.seed if args.seed is not None else secrets.randbits(32),
+            square_only=args.square_only,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
     except (OSError, ValueError) as exc:
         cli.error(str(exc))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
