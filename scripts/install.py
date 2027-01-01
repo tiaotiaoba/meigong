@@ -59,6 +59,28 @@ def resolve_dest(target: str, scope: str, custom_dest: Path | None, cwd: Path) -
     return p.resolve() if p.is_absolute() else (cwd / p).resolve()
 
 
+STATIC_SPECIALISTS = {
+    "meigong-product-retouch",
+    "meigong-main-image",
+    "meigong-detail-page",
+    "meigong-sku-card",
+    "meigong-photo-replacement",
+    "meigong-technical-visual",
+}
+
+SHARED_QA_SCRIPTS = (
+    "check_image.py",
+    "contact_sheet.py",
+    "export_pack.py",
+    "macro_compare.py",
+    "prompt_lint.py",
+    "qa_dashboard.py",
+    "quick_board.py",
+    "release_check.py",
+    "set_dedup.py",
+)
+
+
 def install_skills(
     repo_root: Path,
     dest_dir: Path,
@@ -66,6 +88,7 @@ def install_skills(
     mode: str = "copy",
     force: bool = False,
     dry_run: bool = False,
+    standalone_bundle: bool = False,
 ) -> dict:
     repo_root = repo_root.resolve()
     dest_dir = dest_dir.resolve()
@@ -101,19 +124,40 @@ def install_skills(
                     dst,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"),
                 )
-        actions.append(
-            {
-                "skill": s,
-                "status": f"would_{mode}" if dry_run else f"installed_{mode}",
-                "source": str(src),
-                "dest": str(dst),
-            }
+        bundled: list[str] = []
+        should_bundle = (
+            standalone_bundle
+            and "meigong" not in selected
+            and s in STATIC_SPECIALISTS
+            and mode == "copy"
         )
+        if should_bundle:
+            shared_src_dir = repo_root / "meigong" / "scripts"
+            target_scripts_dir = dst / "scripts"
+            for script_name in SHARED_QA_SCRIPTS:
+                sp = shared_src_dir / script_name
+                if not sp.is_file():
+                    continue
+                if not dry_run:
+                    target_scripts_dir.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(sp, target_scripts_dir / script_name)
+                bundled.append(script_name)
+
+        act_entry: dict = {
+            "skill": s,
+            "status": f"would_{mode}" if dry_run else f"installed_{mode}",
+            "source": str(src),
+            "dest": str(dst),
+        }
+        if bundled:
+            act_entry["bundled_scripts"] = bundled
+        actions.append(act_entry)
 
     return {
         "dest_dir": str(dest_dir),
         "mode": mode,
         "dry_run": dry_run,
+        "standalone_bundle": standalone_bundle,
         "count": len(actions),
         "actions": actions,
     }
@@ -143,6 +187,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mode", choices=("copy", "symlink"), default="copy")
     parser.add_argument("--force", action="store_true", help="Overwrite existing installed skill directories")
     parser.add_argument("--dry-run", action="store_true", help="Preview installation without writing files")
+    parser.add_argument(
+        "--standalone-bundle",
+        action="store_true",
+        help="When installing static specialist(s) without 'meigong' in copy mode, bundle shared QA scripts into each target's scripts/",
+    )
     parser.add_argument("--json", action="store_true", help="Output JSON result")
     args = parser.parse_args(argv)
 
@@ -159,6 +208,7 @@ def main(argv: list[str] | None = None) -> int:
             mode=args.mode,
             force=args.force,
             dry_run=args.dry_run,
+            standalone_bundle=args.standalone_bundle,
         )
     except (OSError, ValueError) as exc:
         print(json.dumps({"pass": False, "error": str(exc)}, ensure_ascii=False), file=sys.stderr)

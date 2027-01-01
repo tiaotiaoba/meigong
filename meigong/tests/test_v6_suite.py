@@ -30,6 +30,7 @@ import macro_compare  # noqa: E402
 import mobile_blind  # noqa: E402
 import prompt_lint  # noqa: E402
 import qa_dashboard  # noqa: E402
+import quick_board  # noqa: E402
 import release_check  # noqa: E402
 import set_dedup  # noqa: E402
 import validate_skills  # noqa: E402
@@ -56,10 +57,25 @@ class PromptLintTests(unittest.TestCase):
         # "淘宝" is still caught as leak, while "Amazon-ProX" is preserved verbatim
         self.assertIn("Amazon-ProX", res["sanitized_prompt"])
         self.assertNotIn("淘宝", res["sanitized_prompt"])
-        self.assertIn("Preserve all original printed text", res["sanitized_prompt"])
+        self.assertIn("严禁擦除或改写", res["sanitized_prompt"])
         warn_rules = {w["rule"] for w in res["warnings"]}
         self.assertIn("negative_phrasing", warn_rules)
         self.assertIn("missing_native_text_preservation", warn_rules)
+
+    def test_hvac_safe_terms_and_english_autofix(self) -> None:
+        ok = prompt_lint.lint_prompt(
+            "压力表特写，标称绝对压力 4.5MPa，第一级过滤，管长 1688mm",
+            mode="generate",
+        )
+        self.assertTrue(ok["pass"], ok)
+
+        en = prompt_lint.lint_prompt(
+            "Pure white #FFFFFF studio shot, no text overlay on product.",
+            mode="white-bg",
+            auto_fix=True,
+        )
+        self.assertTrue(en["pass"], en)
+        self.assertIn("Preserve all original printed text", en["sanitized_prompt"])
 
     def test_edit_mode_enforces_keep_clause(self) -> None:
         bad = prompt_lint.lint_prompt("把中间产品换成新款铜阀", mode="edit")
@@ -186,6 +202,63 @@ class ImageToolsV6Tests(unittest.TestCase):
         self.assertEqual(rec["material"]["id"], "copper_brass")
         self.assertEqual(rec["platform"]["id"], "taobao_tmall")
 
+    def test_quick_board_release_revise_relative_uv_and_dashboard_escape(self) -> None:
+        a = self.tmp / "sku'a.png"
+        b = self.tmp / "sku_b.png"
+        b_v2 = self.tmp / "sku_b_v2.png"
+        Image.new("RGB", (300, 300), "#B87333").save(a)
+        Image.new("RGB", (300, 400), "#1E2228").save(b)
+        Image.new("RGB", (300, 400), "#2E4A62").save(b_v2)
+
+        # 1. Quick board supports mixed 1:1 and 3:4
+        board_out = self.tmp / "board.jpg"
+        bres = quick_board.build_board([("旧版", a), ("方案A", b)], board_out)
+        self.assertEqual(bres["count"], 2)
+        self.assertTrue(board_out.is_file())
+
+        # 2. Release check with relative UV path + dashboard HTML attribute escaping (--no-embed)
+        review_md = self.tmp / "review.md"
+        review_md.write_text("sku'a.png PASS\nsku_b.png PASS\n", encoding="utf-8")
+        m1 = self.tmp / "rel-r1.json"
+        release_check.init_manifest(m1, [str(a), str(b)])
+        release_check.prep_manifest(m1)
+        data1 = release_check.load_json(m1)
+        for item, p, sku in zip(data1["images"], (a, b), ("SKU-A", "SKU-B")):
+            item["sku"] = sku
+            item["params_none"] = "纯白无参数测试图"
+            item["ratio_none"] = "合成方块不测长宽比"
+            item["review"] = {
+                "reviewer": "blind-v6",
+                "report": "review.md",
+                "verdict": "PASS",
+                "image_sha256": release_check.sha256_file(p),
+            }
+            # Store relative UV path to verify _resolve fix
+            ev_uv = Path(item["evidence"]["uv"])
+            item["evidence"]["uv"] = ev_uv.relative_to(self.tmp).as_posix()
+        release_check.save_json(m1, data1)
+
+        code1, rep1 = release_check.check_manifest(m1)
+        self.assertEqual(code1, 0, rep1)
+        self.assertEqual(rep1["verdict"], "PASS")
+
+        dash = qa_dashboard.render_dashboard(m1, out_path=self.tmp / "dash.html", embed=False)
+        dash_html = Path(dash["dashboard"]).read_text(encoding="utf-8")
+        self.assertIn("exportDecisions()", dash_html)
+        self.assertIn("sku&#x27;a.png", dash_html)
+
+        # 3. Incremental revise: unchanged sku'a reused, replaced sku_b requires re-review
+        m2 = self.tmp / "rel-r2.json"
+        rev = release_check.revise_manifest(
+            m1, m2, reason="修 SKU-B 刻字", replacements=[f"SKU-B={b_v2}"]
+        )
+        self.assertEqual(rev["reused_count"], 1)
+        self.assertEqual(rev["changed_count"], 1)
+        code2, rep2 = release_check.check_manifest(m2)
+        self.assertEqual(code2, 2)  # 1 PASS + 1 待验
+        self.assertEqual(rep2["count"]["PASS"], 1)
+        self.assertEqual(rep2["count"]["待验"], 1)
+
 
 class PackagingAndInstallerTests(unittest.TestCase):
     def test_validate_skills_passes(self) -> None:
@@ -208,6 +281,20 @@ class PackagingAndInstallerTests(unittest.TestCase):
             self.assertEqual(real["count"], 8)
             for s in installer.ALL_SKILLS:
                 self.assertTrue((dest / s / "SKILL.md").is_file())
+
+    def test_installer_standalone_bundle(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            dest = Path(td) / "standalone"
+            res = installer.install_skills(
+                REPO_ROOT,
+                dest,
+                ["meigong-sku-card"],
+                mode="copy",
+                standalone_bundle=True,
+            )
+            self.assertEqual(res["count"], 1)
+            self.assertTrue((dest / "meigong-sku-card" / "scripts" / "check_image.py").is_file())
+            self.assertTrue((dest / "meigong-sku-card" / "scripts" / "quick_board.py").is_file())
 
 
 if __name__ == "__main__":

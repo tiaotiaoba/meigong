@@ -178,7 +178,7 @@ def _check_params(item: dict[str, Any], base: Path, fails: list[str], pending: l
 
 
 def _check_ratio(
-    item: dict[str, Any], fails: list[str], pending: list[str]
+    item: dict[str, Any], base: Path, fails: list[str], pending: list[str]
 ) -> tuple[str, float, float] | None:
     if len(_text(item.get("ratio_none"))) >= 6:
         return None
@@ -199,7 +199,8 @@ def _check_ratio(
     }
     if abs(error) > tol:
         fails.append(f"长宽比画面 {measured:.2f}，依据 {expected:.2f}，偏差 {error:+.0%}")
-    if not (item.get("evidence") or {}).get("measure"):
+    raw_measure = _text((item.get("evidence") or {}).get("measure"))
+    if not raw_measure or not _resolve(base, raw_measure).is_file():
         pending.append("缺量线图，请重跑 prep")
     group = _text(r.get("scale_group"))
     if group:
@@ -248,10 +249,12 @@ def check_manifest(path: Path) -> tuple[int, dict[str, Any]]:
             continue
         digest = sha256_file(src)
         ev = item.get("evidence") or {}
-        if ev.get("image_sha256") != digest or not Path(ev.get("uv") or "-").is_file():
+        raw_uv = _text(ev.get("uv"))
+        uv_ok = bool(raw_uv) and _resolve(base, raw_uv).is_file()
+        if ev.get("image_sha256") != digest or not uv_ok:
             pending.append("缺当前版本的 UV 检视图，请重跑 prep")
         _check_params(item, base, fails, pending)
-        scale = _check_ratio(item, fails, pending)
+        scale = _check_ratio(item, base, fails, pending)
         if "ratio_result" in item:
             res["ratio"] = item["ratio_result"]
         if scale:
@@ -279,6 +282,135 @@ def check_manifest(path: Path) -> tuple[int, dict[str, Any]]:
     return {"PASS": 0, "FAIL": 1, "待验": 2}[verdict], report
 
 
+def _matches_selector(item: dict[str, Any], prev_base: Path, selector: str) -> bool:
+    sel = selector.strip()
+    if not sel:
+        return False
+    src = _resolve(prev_base, item["file"])
+    return sel in {item["file"], str(src), src.name, src.stem, _text(item.get("sku"))}
+
+
+def revise_manifest(
+    prev_path: Path,
+    out_path: Path,
+    reason: str,
+    replacements: list[str] | None = None,
+    force_review: list[str] | None = None,
+) -> dict[str, Any]:
+    """增量返修：基于历史清单生成新版本，未改且哈希一致的图自动复用已有证据与独审结论，绝不覆盖旧清单。"""
+    prev_path = prev_path.resolve()
+    out_path = out_path.resolve()
+    if out_path.exists():
+        raise FileExistsError(f"新版清单已存在，为防覆盖历史记录请换文件名：{out_path}")
+    if not _text(reason):
+        raise ValueError("增量返修必须说明 --reason")
+
+    prev_data = load_json(prev_path)
+    prev_base = prev_path.parent
+
+    replace_pairs: list[tuple[str, Path]] = []
+    for raw in replacements or []:
+        if "=" not in raw:
+            raise ValueError(f"--replace 格式须为 旧图或SKU=新图路径：{raw}")
+        old_sel, new_raw = raw.split("=", 1)
+        new_p = Path(new_raw.strip()).expanduser().resolve()
+        if not new_p.is_file():
+            raise FileNotFoundError(f"替换新图不存在：{new_p}")
+        replace_pairs.append((old_sel.strip(), new_p))
+
+    forced = [s.strip() for s in (force_review or []) if s.strip()]
+    new_images: list[dict[str, Any]] = []
+    reused_files: list[str] = []
+    changed_files: list[str] = []
+
+    for orig_item in prev_data.get("images", []):
+        item = json.loads(json.dumps(orig_item))
+        item.pop("ratio_result", None)
+
+        # Normalize paths from prev manifest to absolute so the revised manifest works from any directory
+        src_abs = _resolve(prev_base, item["file"]).resolve()
+        item["file"] = str(src_abs)
+        for row in item.get("params") or []:
+            src_ref = _text(row.get("source"))
+            if src_ref:
+                parts = src_ref.split("#", 1)
+                abs_doc = _resolve(prev_base, parts[0]).resolve()
+                row["source"] = f"{abs_doc}#{parts[1]}" if len(parts) == 2 else str(abs_doc)
+
+        replaced_to: Path | None = None
+        for old_sel, new_p in replace_pairs:
+            if _matches_selector(orig_item, prev_base, old_sel):
+                replaced_to = new_p
+                break
+
+        is_forced = any(_matches_selector(orig_item, prev_base, sel) for sel in forced)
+
+        if replaced_to is not None:
+            item["file"] = str(replaced_to)
+            item.pop("evidence", None)
+            item["review"] = {"reviewer": "", "report": "", "verdict": "", "image_sha256": ""}
+            item["reused_from_prev"] = False
+            changed_files.append(replaced_to.name)
+            new_images.append(item)
+            continue
+
+        can_reuse = False
+        if not is_forced and src_abs.is_file():
+            cur_digest = sha256_file(src_abs)
+            ev = item.get("evidence") or {}
+            rev = item.get("review") or {}
+            raw_uv = _text(ev.get("uv"))
+            uv_abs = _resolve(prev_base, raw_uv).resolve() if raw_uv else None
+            raw_rep = _text(rev.get("report"))
+            rep_abs = _resolve(prev_base, raw_rep).resolve() if raw_rep else None
+            if (
+                ev.get("image_sha256") == cur_digest
+                and uv_abs is not None
+                and uv_abs.is_file()
+                and rev.get("image_sha256") == cur_digest
+                and _text(rev.get("verdict")).upper() == "PASS"
+                and rep_abs is not None
+                and rep_abs.is_file()
+            ):
+                ev["uv"] = str(uv_abs)
+                raw_meas = _text(ev.get("measure"))
+                if raw_meas:
+                    meas_abs = _resolve(prev_base, raw_meas).resolve()
+                    if meas_abs.is_file():
+                        ev["measure"] = str(meas_abs)
+                rev["report"] = str(rep_abs)
+                item["reused_from_prev"] = True
+                can_reuse = True
+                reused_files.append(src_abs.name)
+
+        if not can_reuse:
+            item.pop("evidence", None)
+            item["review"] = {"reviewer": "", "report": "", "verdict": "", "image_sha256": ""}
+            item["reused_from_prev"] = False
+            changed_files.append(src_abs.name)
+
+        new_images.append(item)
+
+    revised = {
+        "schema_version": prev_data.get("schema_version", "1.0"),
+        "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "revised_from": str(prev_path),
+        "revise_reason": reason.strip(),
+        "images": new_images,
+    }
+    save_json(out_path, revised)
+    return {
+        "manifest": str(out_path),
+        "revised_from": str(prev_path),
+        "reason": reason.strip(),
+        "total": len(new_images),
+        "reused_count": len(reused_files),
+        "changed_count": len(changed_files),
+        "reused_files": reused_files,
+        "changed_files": changed_files,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     setup_utf8_io()
     parser = argparse.ArgumentParser(
@@ -288,6 +420,14 @@ def main(argv: list[str] | None = None) -> int:
     p_init = sub.add_parser("init", help="从成图生成待填清单")
     p_init.add_argument("--out", type=Path, required=True)
     p_init.add_argument("images", nargs="+")
+
+    p_rev = sub.add_parser("revise", help="基于历史清单增量返修（未改图自动复用证据与独审结论）")
+    p_rev.add_argument("--prev", type=Path, required=True, help="上一版 release.json")
+    p_rev.add_argument("--out", type=Path, required=True, help="新版清单输出路径（不覆盖旧版）")
+    p_rev.add_argument("--reason", required=True, help="本轮局部返修原因")
+    p_rev.add_argument("--replace", action="append", default=[], help="替换成图，格式：旧文件名或SKU=新图路径（可多次）")
+    p_rev.add_argument("--force-review", action="append", default=[], help="强制重审未改图（文件名或SKU，可多次）")
+
     for name, text in (
         ("prep", "生成 UV 检视图与量线图"),
         ("check", "判定 PASS / FAIL / 待验"),
@@ -302,6 +442,14 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "init":
             code, res = 0, init_manifest(args.out.resolve(), args.images)
+        elif args.cmd == "revise":
+            code, res = 0, revise_manifest(
+                args.prev,
+                args.out,
+                reason=args.reason,
+                replacements=args.replace,
+                force_review=args.force_review,
+            )
         elif args.cmd == "prep":
             code, res = 0, prep_manifest(args.manifest.resolve())
         elif args.cmd == "report":

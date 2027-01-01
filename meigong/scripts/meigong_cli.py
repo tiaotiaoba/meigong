@@ -9,7 +9,8 @@
   safe-zone   叠加平台（taobao/pdd/amazon/tiktok/xiaohongshu）安全区与角标遮挡参考线
   dedup       套图结构与颜色查重（支持 SKU 卡中心裁切比对）
   blind       生成手机端 160/240px 匿名盲排对照板（支持 1:1 与 3:4 竖图）
-  release     放行清单管理（init / prep / check / report）
+  board       0.5 秒生成「大图 + 240px 手机搜索」多方案极速对比板（快审档核心）
+  release     放行清单管理（init / revise / prep / check / report）
   dashboard   生成交互式单文件 HTML 视觉验收看板
   export      多平台一键无损/高清规范导出与 SHA-256 交付清单
 
@@ -129,6 +130,9 @@ def main(argv: list[str] | None = None) -> int:
             print("未找到 meigong-main-image/scripts/mobile_blind.py", file=sys.stderr)
             return 2
         return mobile_blind.main(rest)
+    if cmd == "board":
+        import quick_board
+        return quick_board.main(rest)
     if cmd == "release":
         import release_check
         return release_check.main(rest)

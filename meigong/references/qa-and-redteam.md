@@ -8,14 +8,19 @@
 2. **无放行记录，不写“通过”**：缺参数逐格对照、比例实测、UV 检视图、独审原文四样证据中任意一项，结论一律标「待验」。图改过即重跑核验，旧审自动失效。
 3. **独立一次性盲审**：终审与返修复审**必须启用全新、独立、无制作上下文的盲审代理（或独立审图会话）**，保持同级主力视觉能力（严禁复用制作代理，严禁降级轻量小模型）。
 
-## 二、双轨一票否决（Gate A × Gate B）
+## 二、双档分流与四道硬闸门（任一命中即 FAIL 退回）
 
-先找最重 **3 处硬伤**（不凑数），任一轨命中硬伤即 **FAIL 退回重建**：
+- **快审档（定调探索 & 单张返修）**：跑 `meigong_cli.py board --out review/board.jpg "旧版=..." "方案A=..." "方案B=..."`（0.5 秒出大图 + 240px 手机缩图对比板），由独立审图员 30 秒返回 ≤10 行红线快筛直交选版，不走全套重表单。
+- **终稿上架档（定稿上架前跑 1 次）**：跑全套 `release init → prep → check → report`（局部返修走 `release revise` 自动复用未改图证据）。
 
-| 轨道 | 强制工具与动作 | 一票否决红线 |
+先找最重 **3 处硬伤**（不凑数），任一闸门命中即 **FAIL 退回重建**：
+
+| 闸门 | 强制工具与动作 | 一票否决红线 |
 | :--- | :--- | :--- |
-| **闸门 A｜洁净 · 去油 · 2K 清晰** | 跑 `release_check.py prep`（或 `check_image.py --uv-out`）生成 **UV 提亮检视图（亮度×1.55 / 对比×1.35）** 与同套最洁净单品图并排扫描；白底图另跑 `check_image.py --white-bg` | 桌面/背板灰白云团与彩污脏影、黑件白灰颗粒或湿塑料油光、金属指纹油渍、页脚串灰、实拍格发糊、白底灰边白晕、复杂图明显比同套单品更灰更闷 |
-| **闸门 B｜400% 真机 · 文案 · 件数 · 比例** | 跑 `macro_compare.py macro` 生成 **400% 微距对比板** 对照实拍原件；跑 `check_image.py --side-by-side` 并排核对；套装逐件点数；在 `release.json` 实测长宽像素比例并与同组 `scale_group` 校验 | 畸变、孔位/接口/正反面/牙型错误、刻字翻向或乱码、品牌标变形、边缘意外切头、线缆悬空截断、重复或增减配件、空白面乱加字、长款画成短款、参数与依据不符 |
+| **A｜洁净 · 去油 · 2K 清晰** | `release prep`（或 `check --uv-out`）生成 **UV 提亮检视图（×1.55 / ×1.35）** 并排扫脏；白底图另跑 `check --white-bg` | 桌面/背板灰白云团与脏影、黑件白灰颗粒或湿塑料油光、主实拍机身污渍划痕未清净、发糊、白底灰边白晕、复杂图明显比同套单品灰闷 |
+| **B｜400% 真机 · 文案 · 件数 · 比例** | `macro` 400% 微距对比板对照原片；`check --side-by-side`；套装逐件点数；`release.json` 实测长宽像素比与 `scale_group` | 畸变、孔位/接口/正反面/牙型错、刻字翻向或乱码、品牌标变形、边缘切头、线缆悬空截断、重复或增减配件、空白面乱加字、长款画短、引线指错 |
+| **C｜事实与文图一致** | 成图反读逐数对回厂家原页与 `Fact Sheet`；核查无原厂画册截图生贴 | 参数与实拍/原厂资料矛盾、**文图不符**（文案提滤网/刻度但画面不可见）、**生贴原厂参数页截图**未按本套设计重做 |
+| **D｜整套统一与反拼贴** | 整套横排检查字体家族、光向、色温与材质质感 | **整套字体割裂**、**画风/光色混装**、**硬抠悬浮或色块拼贴廉价感** |
 
 ## 三、标准化机械 + 视觉验收流水线
 
@@ -32,12 +37,15 @@ python3 meigong/scripts/meigong_cli.py safe-zone candidate.png --platform taobao
 python3 meigong/scripts/meigong_cli.py dedup gallery/ --threshold 0.85
 python3 meigong/scripts/meigong_cli.py blind --row old.png a.png b.png --out review/mobile-01
 
-# Step 4: 哈希绑定放行门禁 + 生成交互式 HTML 验收看板
+# Step 4: 哈希绑定放行门禁 + 交互式 HTML 验收看板（可点选审批导出 decisions.json）
 python3 meigong/scripts/meigong_cli.py release init --out work/task/release.json gallery/
 # 填入 params / ratio / review 后运行：
 python3 meigong/scripts/meigong_cli.py release prep work/task/release.json
 python3 meigong/scripts/meigong_cli.py release check work/task/release.json
 python3 meigong/scripts/meigong_cli.py release report work/task/release.json
+
+# 局部返修（不覆盖旧清单，未改且哈希一致的图自动复用证据与独审结论）：
+python3 meigong/scripts/meigong_cli.py release revise --prev work/task/release.json --out work/task/release-r2.json --reason "修主图刻字" --replace old.png=new.png
 ```
 
 > 工具只验证证据是否齐全、哈希是否一致、数字和比例是否在容差内，**不替代独立看图和店主验收**。
