@@ -144,6 +144,16 @@ def render_dashboard(manifest_path: Path, out_path: Path | None = None, embed: b
         card_key = html.escape(f"{idx:02d}:{res['file']}", quote=True)
         file_esc = html.escape(res["file"], quote=True)
         sku_esc = html.escape(res.get("sku") or "", quote=True)
+        uv_img_html = (
+            f'<img class="stage" data-stage="uv" src="{uv_src}" alt="UV Inspection" />'
+            if uv_src
+            else ""
+        )
+        meas_img_html = (
+            f'<img class="stage" data-stage="meas" src="{meas_src}" alt="Ratio Measure" />'
+            if meas_src
+            else ""
+        )
         cards_html.append(
             f"""
             <article class="card" data-status="{status_cls}" data-key="{card_key}" data-file="{file_esc}" data-sku="{sku_esc}">
@@ -158,8 +168,8 @@ def render_dashboard(manifest_path: Path, out_path: Path | None = None, embed: b
               <div class="card-body">
                 <div class="viewer" id="viewer-{idx}">
                   <img class="stage active" data-stage="orig" src="{orig_src}" alt="Original" />
-                  {"<img class='stage' data-stage='uv' src=\"" + uv_src + "\" alt='UV Inspection' />" if uv_src else ""}
-                  {"<img class='stage' data-stage='meas' src=\"" + meas_src + "\" alt='Ratio Measure' />" if meas_src else ""}
+                  {uv_img_html}
+                  {meas_img_html}
                   <div class="stage mobile-sim" data-stage="mobile">
                     <div><div class="sim-label">160px 搜索缩图</div><img src="{thumb_src}" style="width:160px;height:auto;border:1px solid #888;" /></div>
                     <div><div class="sim-label">240px 列表缩图</div><img src="{thumb_src}" style="width:240px;height:auto;border:1px solid #888;" /></div>
