@@ -80,24 +80,28 @@ python3 meigong/scripts/meigong_cli.py contact work/contact.png raw_photos/
 # 3. 发图前提示词预检（拦截未替换占位符 / 平台UI泄露词 / 广告法极限词 / 缺失 Keep Clause）
 python3 meigong/scripts/meigong_cli.py lint-prompt --text "..." --mode edit --protected "品牌名" --fix
 
-# 4. 单图机械检查 + 白底纯度/占幅检验 + UV×1.55/1.35 检视图 + 并排对比
+# 4. 定调极速对比板（0.5 秒出大图 + 240px 手机缩图，快审档零表单负担）
+python3 meigong/scripts/meigong_cli.py board --out review/board.jpg "旧版=old.png" "方案A=a.png" "方案B=b.png"
+
+# 5. 单图机械检查 + 白底纯度/占幅检验 + UV×1.55/1.35 检视图 + 并排对比
 python3 meigong/scripts/meigong_cli.py check master.png --size 2048x2048 --white-bg --fill-range 0.55:0.90 --uv-out qa/uv.jpg
 
-# 5. 400% 微距对比板 & 平台角标/遮挡安全区可视化
+# 6. 400% 微距对比板 & 平台角标/遮挡安全区可视化
 python3 meigong/scripts/meigong_cli.py macro candidate.png --ref source.jpg --out qa/macro.png
 python3 meigong/scripts/meigong_cli.py safe-zone candidate.png --platform taobao --out qa/safe-taobao.png
 
-# 6. 套图防重（同模板 SKU 卡用 --crop-center 0.65 只比主体）& 手机 160/240px 匿名盲排（支持 1:1 与 3:4）
+# 7. 套图防重（同模板 SKU 卡用 --crop-center 0.65 只比主体）& 手机 160/240px 匿名盲排（支持 1:1 与 3:4）
 python3 meigong/scripts/meigong_cli.py dedup sku_cards/ --threshold 0.85 --crop-center 0.65
 python3 meigong/scripts/meigong_cli.py blind --row old.png a.png b.png --out review/mobile-01
 
-# 7. 哈希绑定放行门禁 + 生成零依赖单文件交互式 HTML 视觉验收看板
+# 8. 哈希绑定放行门禁 + 增量返修 + 可交互导出 decisions.json 的单文件 HTML 验收看板
 python3 meigong/scripts/meigong_cli.py release init --out work/task/release.json gallery/
 python3 meigong/scripts/meigong_cli.py release prep work/task/release.json
 python3 meigong/scripts/meigong_cli.py release check work/task/release.json
 python3 meigong/scripts/meigong_cli.py release report work/task/release.json
+python3 meigong/scripts/meigong_cli.py release revise --prev work/task/release.json --out work/task/release-r2.json --reason "修主图刻字" --replace old.png=new.png
 
-# 8. 多平台一键规范导出（防拉伸、不覆盖旧包、输出 SHA-256 交付清单）
+# 9. 多平台一键规范导出（防拉伸、不覆盖旧包、输出 SHA-256 交付清单）
 python3 meigong/scripts/meigong_cli.py export masters/ --out delivery/v1 --presets taobao_main_1_1 taobao_detail_pc amazon_main
 ```
 

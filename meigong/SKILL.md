@@ -12,7 +12,7 @@ metadata:
 
 # 美工总控 V6.0（Industrial & E-Commerce Visual Orchestrator）
 
-> **统一 CLI**：`python3 scripts/meigong_cli.py <recommend|contact|lint-prompt|check|macro|safe-zone|dedup|blind|release|dashboard|export>`
+> **统一 CLI**：`python3 scripts/meigong_cli.py <recommend|contact|lint-prompt|board|check|macro|safe-zone|dedup|blind|release|dashboard|export>`
 
 ## 一、核心原则：事实锁死 × 审美解放 × 三层分离
 
@@ -31,8 +31,8 @@ metadata:
 Progress Checklist:
 - [ ] Step 1 锁事实与范围：体检素材 (contact) → 查决策矩阵 (recommend) → 填 Fact Sheet；缺关键视角立即停在索料
 - [ ] Step 2 写提示词并预检：先写 Product Identity Lock + 5S+R → 跑 lint-prompt 拦截占位符/平台UI泄露/广告法极限词
-- [ ] Step 3 双角色引擎制作：Explorer 探索方向 → 仅带干净实拍交 Precision 引擎做 2K 精化（同底最多 2 跳）
-- [ ] Step 4 双轨盲审与放行：check + macro + safe-zone + dedup + blind → release init/prep/check/report (HTML 看板)
+- [ ] Step 3 双角色引擎定调与快审：Explorer 探索 2–3 案 → `board` 0.5 秒出大图+240px 对比板快速定调 → 过审后再交 Precision 引擎做 2K 精化（同底最多 2 跳）
+- [ ] Step 4 终稿双轨盲审与哈希放行：定稿上架前跑 1 次 `check + macro + safe-zone + dedup + blind` → `release init/prep/check/report`（局部返修走 `release revise` 复用未改图证据）
 - [ ] Step 5 多平台诚实交付：export 派生目标平台包（SHA-256 清单）→ 按模板输出诚实交付说明
 ```
 
@@ -49,10 +49,11 @@ Progress Checklist:
    - 方向开放的新主图/详情首屏：用 **Explorer 引擎**探索 2–3 个本质不同方向；胜出后**只带干净实拍原片**交 **Precision 引擎**做原生 2K 精化（概念稿不进参考列表防继承畸变；精化版缩图退步则交已合格原稿）。
    - 白底母图、定调精化与批量 SKU：直接带对应干净实拍走 **Precision 引擎** 2K 直出。有实拍必走图生图；同底局改最多 **2 跳**，同类问题连败 2 次止损换思路，严禁静默转本地拼图冒充模型直出。
    - 未经当轮明确许可，禁止付费升级、静默换模或跨机共享/对外发布。
-4. **双轨盲审与哈希放行**：
+4. **双档分流（定调极速快审 × 上架前 1 次哈希放行）**：
    - 细则见 [双轨终审与诚实交付](references/qa-and-redteam.md)。
-   - **没有放行记录，不得写“通过”或“0 硬伤”**。执行 `release init → prep → check → report` 留下四样证据（参数逐格对照、长宽比实测、UV×1.55/1.35 检视图、独立盲审原文）及交互式 HTML 看板。
-   - 终审与返修复审必须新起全新、无制作上下文的同级主力视觉盲审（严禁复用制作会话或降级轻量模型），过 **闸门 A（UV 洁净去油清晰）× 闸门 B（400% 微距结构 + 逐字文案 + 套装件数 + 160/240px 缩图双问）**。
+   - **快审档（定调探索与单张返修）**：用 `python3 scripts/meigong_cli.py board --out review/board.jpg "旧版=..." "方案A=..." "方案B=..."` 0.5 秒出「大图 + 240px 手机搜索」对比板 + 独立审图员 ≤10 行红线快筛，**严禁在定调期填全套重表单**，选定方向后再铺开。
+   - **终稿上架档（定稿前跑 1 次，局部返修用 `release revise`）**：**没有放行记录，不得写“通过”或“0 硬伤”**。执行 `release init → prep → check → report` 留下四样证据（参数逐格对照、长宽比实测、UV×1.55/1.35 检视图、独立盲审原文）及可导出 `decisions.json` 的交互式 HTML 看板；局部改图时用 `release revise` 基于历史清单自动复用未改图证据。
+   - 终审与返修复审必须新起全新、无制作上下文的同级主力视觉盲审（严禁复用制作会话或降级轻量模型），严守 **四道硬闸门（洁净 · 真实 · 事实与文图一致/禁生贴原厂页 · 整套字体画风统一与反拼贴）**。
 5. **多平台规范导出与诚实交付**：
    - 目标规格见 [多平台硬规格与安全区](references/platform-specs.md)，用 `export` 一键派生各平台上传包并留存 `delivery_manifest.json`。
    - 原件只读、过程与成品分目录、保留旧版。按 [诚实交付模板](assets/templates/delivery-note.md) 汇报，严禁“100%还原”“零差异”等夸大词。

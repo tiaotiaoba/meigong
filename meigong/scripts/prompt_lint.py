@@ -21,7 +21,8 @@ from pathlib import Path
 
 PLATFORM_AND_UI_LEAKS = [
     # Platform names that cause hallucinated app chrome or badges
-    "淘宝", "天猫", "拼多多", "京东", "小红书", "抖音", "快手", "1688",
+    "淘宝", "天猫", "拼多多", "京东", "小红书", "抖音", "快手",
+    "1688平台", "1688店铺", "1688详情",
     "amazon", "tiktok", "instagram", "facebook", "shopify", "pinterest",
     "rednote", "xiaohongshu", "youtube", "linkedin",
     # UI / ad chrome terms
@@ -35,6 +36,11 @@ AD_LAW_AND_EXAGGERATION_WORDS = [
     "顶级", "极品", "史上最强", "全网最低", "绝对", "永久有效", "根治", "百分百",
     "100%还原", "完全一致", "零差异", "一模一样", "真机还原",
     "100% identical", "zero difference", "best in the world", "#1 selling",
+]
+
+AD_LAW_SAFE_TERMS = [
+    "绝对压力", "绝压", "绝对真空", "绝对温标", "绝对温度", "绝对零度", "绝对湿度", "绝对误差",
+    "第一级", "第一段", "第一道", "第一眼",
 ]
 
 NEGATIVE_PHRASING_HINTS = {
@@ -51,6 +57,9 @@ NEGATIVE_PHRASING_HINTS = {
 NATIVE_TEXT_PRESERVE_SNIPPET = (
     "Preserve all original printed text, embossed markings, laser engravings, and nameplate details "
     "natively on the product body verbatim."
+)
+NATIVE_TEXT_PRESERVE_SNIPPET_ZH = (
+    "产品本体原厂铭牌、激光刻字与原生标识均按实拍原貌逐字保留，严禁擦除或改写。"
 )
 
 KEEP_CLAUSE_KEYWORDS = (
@@ -129,8 +138,9 @@ def lint_prompt(
             }
         )
 
-    # 3. Advertising law & exaggerated claims (HARD ERROR)
-    ad_hits = [w for w in AD_LAW_AND_EXAGGERATION_WORDS if _contains_term(masked, w)]
+    # 3. Advertising law & exaggerated claims (HARD ERROR, excluding safe engineering terms)
+    ad_scope, _ = _mask_protected(masked, AD_LAW_SAFE_TERMS)
+    ad_hits = [w for w in AD_LAW_AND_EXAGGERATION_WORDS if _contains_term(ad_scope, w)]
     if ad_hits:
         errors.append(
             {
@@ -175,18 +185,20 @@ def lint_prompt(
 
     # 6. Native packaging text preservation warning when prompt asks for no overlay text
     asks_no_text = any(
-        k in lower_masked for k in ("无文字", "无叠加文字", "no text", "text-free", "without text")
+        k in lower_masked for k in ("无文字", "无叠加文字", "无叠加字", "纯白无字", "no text", "text-free", "without text")
     )
     preserves_native = any(
         k in lower_masked
-        for k in ("原物", "铭牌", "刻字", "原标", "native", "engraving", "nameplate", "printed text")
+        for k in ("原物", "铭牌", "刻字", "原标", "原貌", "原生标识", "native", "engraving", "nameplate", "printed text")
     )
+    has_zh = re.search(r"[\u4e00-\u9fff]", prompt) is not None
+    preserve_snippet = NATIVE_TEXT_PRESERVE_SNIPPET_ZH if has_zh else NATIVE_TEXT_PRESERVE_SNIPPET
     if asks_no_text and not preserves_native:
         warnings.append(
             {
                 "rule": "missing_native_text_preservation",
                 "message": "提示词要求无文字/无叠加字，但未声明保留产品本体固有铭牌/刻字，模型可能误擦除原物标识",
-                "recommended_addition": NATIVE_TEXT_PRESERVE_SNIPPET,
+                "recommended_addition": preserve_snippet,
             }
         )
 
@@ -197,7 +209,7 @@ def lint_prompt(
             fixed = _remove_term(fixed, w)
         fixed = re.sub(r"[ \t]{2,}", " ", fixed).strip()
         if asks_no_text and not preserves_native:
-            fixed = f"{fixed}\n{NATIVE_TEXT_PRESERVE_SNIPPET}"
+            fixed = f"{fixed}\n{preserve_snippet}"
         sanitized = _restore_protected(fixed, mapping)
 
     result = {

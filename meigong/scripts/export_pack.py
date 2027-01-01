@@ -3,15 +3,16 @@
 从 2K 母图安全派生各平台上传规格，绝不覆盖原件，自动计算 SHA-256 哈希并生成 delivery_manifest.json。
 
 支持预设：
-- taobao_main_1_1   : 1440x1440 JPG(q=94) + PNG
+- taobao_main_1_1   : 1440x1440 JPG(q=94)
 - taobao_main_3_4   : 1440x1920 JPG(q=94)
 - taobao_detail_pc  : 宽度 1500px 等比高清 JPG（取消旧 750px PC 版）
 - taobao_detail_mob : 宽度 750px 等比手机版 JPG
 - pdd_main          : 1440x1440 JPG(q=92)
 - amazon_main       : 2000x2000 JPG(q=95)
-- amazon_aplus      : 970x600 / 1464x600（按 --preset 指定）
+- amazon_aplus_std  : 970x600 JPG(q=94)
+- amazon_aplus_prem : 1464x600 JPG(q=94)
 - tiktok_vertical   : 1080x1920 JPG(q=94)
-- shopify_square    : 2048x2048 WEBP(q=90) + JPG(q=94)
+- shopify_square    : 2048x2048 WEBP(q=90)
 - master_white_2k   : 2048x2048 PNG 无损
 
 用法：

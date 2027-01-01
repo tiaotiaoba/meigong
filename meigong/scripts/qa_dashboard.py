@@ -75,10 +75,10 @@ def render_dashboard(manifest_path: Path, out_path: Path | None = None, embed: b
         uv_path = _resolve(base, ev["uv"]) if ev.get("uv") else Path("")
         meas_path = _resolve(base, ev["measure"]) if ev.get("measure") else Path("")
 
-        orig_src = _img_src(src_path, dst.parent, embed)
-        uv_src = _img_src(uv_path, dst.parent, embed) if ev.get("uv") else ""
-        meas_src = _img_src(meas_path, dst.parent, embed) if ev.get("measure") else ""
-        thumb_src = _img_src(src_path, dst.parent, True, max_side=240) if src_path.is_file() else ""
+        orig_src = html.escape(_img_src(src_path, dst.parent, embed), quote=True)
+        uv_src = html.escape(_img_src(uv_path, dst.parent, embed), quote=True) if ev.get("uv") else ""
+        meas_src = html.escape(_img_src(meas_path, dst.parent, embed), quote=True) if ev.get("measure") else ""
+        thumb_src = html.escape(_img_src(src_path, dst.parent, True, max_side=240), quote=True) if src_path.is_file() else ""
 
         params_rows = []
         if item.get("params_none"):
@@ -141,9 +141,12 @@ def render_dashboard(manifest_path: Path, out_path: Path | None = None, embed: b
         if thumb_src:
             buttons.append(f"<button class='tab' data-view='mobile' onclick='switchView({idx}, \"mobile\", this)'>手机 160/240px</button>")
 
+        card_key = html.escape(f"{idx:02d}:{res['file']}", quote=True)
+        file_esc = html.escape(res["file"], quote=True)
+        sku_esc = html.escape(res.get("sku") or "", quote=True)
         cards_html.append(
             f"""
-            <article class="card" data-status="{status_cls}">
+            <article class="card" data-status="{status_cls}" data-key="{card_key}" data-file="{file_esc}" data-sku="{sku_esc}">
               <header class="card-head">
                 <div>
                   <span class="badge {status_cls}">{html.escape(status)}</span>
@@ -155,8 +158,8 @@ def render_dashboard(manifest_path: Path, out_path: Path | None = None, embed: b
               <div class="card-body">
                 <div class="viewer" id="viewer-{idx}">
                   <img class="stage active" data-stage="orig" src="{orig_src}" alt="Original" />
-                  {"<img class='stage' data-stage='uv' src='" + uv_src + "' alt='UV Inspection' />" if uv_src else ""}
-                  {"<img class='stage' data-stage='meas' src='" + meas_src + "' alt='Ratio Measure' />" if meas_src else ""}
+                  {"<img class='stage' data-stage='uv' src=\"" + uv_src + "\" alt='UV Inspection' />" if uv_src else ""}
+                  {"<img class='stage' data-stage='meas' src=\"" + meas_src + "\" alt='Ratio Measure' />" if meas_src else ""}
                   <div class="stage mobile-sim" data-stage="mobile">
                     <div><div class="sim-label">160px 搜索缩图</div><img src="{thumb_src}" style="width:160px;height:auto;border:1px solid #888;" /></div>
                     <div><div class="sim-label">240px 列表缩图</div><img src="{thumb_src}" style="width:240px;height:auto;border:1px solid #888;" /></div>
@@ -170,6 +173,22 @@ def render_dashboard(manifest_path: Path, out_path: Path | None = None, embed: b
                     <tbody>{''.join(params_rows)}</tbody>
                   </table>
                   {review_html}
+                  <div class="decision-box">
+                    <div class="decision-row">
+                      <button type="button" class="dec-btn" data-dec="approved" onclick="setDecision(this, 'approved')">通过</button>
+                      <button type="button" class="dec-btn" data-dec="needs_fix" onclick="setDecision(this, 'needs_fix')">需修改</button>
+                      <button type="button" class="dec-btn" data-dec="rejected" onclick="setDecision(this, 'rejected')">否决</button>
+                      <span class="dec-hint">人工选版（自动保存在本地浏览器）</span>
+                    </div>
+                    <div class="tag-row">
+                      <button type="button" class="tag-pill" data-tag="结构变形" onclick="toggleTag(this)">结构变形</button>
+                      <button type="button" class="tag-pill" data-tag="错字/参数错" onclick="toggleTag(this)">错字/参数错</button>
+                      <button type="button" class="tag-pill" data-tag="脏影/油光" onclick="toggleTag(this)">脏影/油光</button>
+                      <button type="button" class="tag-pill" data-tag="拼贴廉价感" onclick="toggleTag(this)">拼贴廉价感</button>
+                      <button type="button" class="tag-pill" data-tag="套图雷同" onclick="toggleTag(this)">套图雷同</button>
+                    </div>
+                    <textarea class="dec-note" placeholder="填写具体结构/文字/光影修改意见..." oninput="setNote(this)"></textarea>
+                  </div>
                 </div>
               </div>
             </article>
@@ -229,6 +248,18 @@ def render_dashboard(manifest_path: Path, out_path: Path | None = None, embed: b
     .muted {{ color:var(--muted); }}
     .review-box {{ border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:13px; }}
     .review-box pre {{ white-space:pre-wrap; margin:8px 0 0 0; font-size:12px; color:var(--muted); }}
+    .decision-box {{ margin-top:12px; padding-top:10px; border-top:1px dashed var(--border); display:flex; flex-direction:column; gap:8px; }}
+    .decision-row {{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }}
+    .dec-hint {{ font-size:11px; color:var(--muted); margin-left:4px; }}
+    .dec-btn, .tag-pill {{ border:1px solid var(--border); background:transparent; color:var(--text); padding:4px 10px; border-radius:6px; cursor:pointer; font-size:12px; }}
+    .dec-btn.sel-approved {{ background:var(--pass); border-color:var(--pass); color:#fff; font-weight:600; }}
+    .dec-btn.sel-needs_fix {{ background:var(--pending); border-color:var(--pending); color:#fff; font-weight:600; }}
+    .dec-btn.sel-rejected {{ background:var(--fail); border-color:var(--fail); color:#fff; font-weight:600; }}
+    .tag-row {{ display:flex; flex-wrap:wrap; gap:6px; }}
+    .tag-pill {{ border-radius:999px; font-size:11px; padding:3px 8px; color:var(--muted); }}
+    .tag-pill.on {{ background:var(--accent); border-color:var(--accent); color:#0b1220; font-weight:600; }}
+    .dec-note {{ width:100%; min-height:48px; border:1px solid var(--border); border-radius:6px; background:transparent; color:var(--text); padding:6px 8px; font-family:inherit; font-size:12px; resize:vertical; }}
+    .pill.primary {{ background:var(--accent); border-color:var(--accent); color:#0b1220; font-weight:700; }}
     footer {{ color:var(--muted); font-size:12px; margin-top:20px; text-align:center; }}
   </style>
 </head>
@@ -245,12 +276,79 @@ def render_dashboard(manifest_path: Path, out_path: Path | None = None, embed: b
         <button class="pill" onclick="filterCards('fail', this)">FAIL ({counts['FAIL']})</button>
         <button class="pill" onclick="filterCards('pending', this)">待验 ({counts['待验']})</button>
         <button class="pill" onclick="document.body.classList.toggle('light')">切换明暗底</button>
+        <button class="pill" onclick="copySummary()">复制反馈摘要</button>
+        <button class="pill primary" onclick="exportDecisions()">导出 decisions.json</button>
       </div>
     </div>
     {''.join(cards_html)}
     <footer>核验时间：{html.escape(report['checked_at'])} · 清单：{html.escape(manifest_path.name)} · {html.escape(report['note'])}</footer>
   </div>
   <script>
+    const STORAGE_KEY = {json.dumps(f"meigong_dashboard::{manifest_path.name}")};
+    let decisions = {{}};
+    try {{ decisions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{{}}"); }} catch {{ decisions = {{}}; }}
+
+    function saveDecisions() {{
+      try {{ localStorage.setItem(STORAGE_KEY, JSON.stringify(decisions)); }} catch {{}}
+    }}
+    function getState(card) {{
+      const k = card.dataset.key;
+      if (!decisions[k]) decisions[k] = {{ file: card.dataset.file, sku: card.dataset.sku, decision: "pending", tags: [], note: "" }};
+      return decisions[k];
+    }}
+    function syncCardUI(card) {{
+      const st = getState(card);
+      card.querySelectorAll('.dec-btn').forEach(b => {{
+        b.classList.remove('sel-approved', 'sel-needs_fix', 'sel-rejected');
+        if (b.dataset.dec === st.decision) b.classList.add('sel-' + st.decision);
+      }});
+      card.querySelectorAll('.tag-pill').forEach(p => p.classList.toggle('on', st.tags.includes(p.dataset.tag)));
+      const ta = card.querySelector('.dec-note');
+      if (ta && ta.value !== st.note) ta.value = st.note || '';
+    }}
+    function setDecision(btn, dec) {{
+      const card = btn.closest('.card');
+      getState(card).decision = dec;
+      saveDecisions();
+      syncCardUI(card);
+    }}
+    function toggleTag(btn) {{
+      const card = btn.closest('.card');
+      const st = getState(card);
+      const tag = btn.dataset.tag;
+      st.tags = st.tags.includes(tag) ? st.tags.filter(t => t !== tag) : [...st.tags, tag];
+      saveDecisions();
+      syncCardUI(card);
+    }}
+    function setNote(ta) {{
+      const card = ta.closest('.card');
+      getState(card).note = ta.value;
+      saveDecisions();
+    }}
+    function buildPayload() {{
+      const items = Array.from(document.querySelectorAll('.card')).map(c => getState(c));
+      return {{
+        manifest: {json.dumps(manifest_path.name)},
+        exported_at: new Date().toISOString(),
+        approved_files: items.filter(i => i.decision === 'approved').map(i => i.file),
+        items,
+      }};
+    }}
+    function exportDecisions() {{
+      const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], {{ type: 'application/json;charset=utf-8' }});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'decisions.json';
+      a.click();
+    }}
+    async function copySummary() {{
+      const p = buildPayload();
+      const text = '验收反馈 (' + p.manifest + ')\\n' + p.items.map(i => `- ${{i.file}} [${{i.decision}}] ${{i.tags.join('、')}} ${{i.note}}`.trim()).join('\\n');
+      try {{ await navigator.clipboard.writeText(text); alert('已复制反馈摘要'); }}
+      catch {{ prompt('请手动复制反馈摘要：', text); }}
+    }}
+    document.querySelectorAll('.card').forEach(syncCardUI);
+
     function switchView(id, view, btn) {{
       const viewer = document.getElementById('viewer-' + id);
       viewer.querySelectorAll('.stage').forEach(el => el.classList.toggle('active', el.dataset.stage === view));
@@ -261,7 +359,9 @@ def render_dashboard(manifest_path: Path, out_path: Path | None = None, embed: b
         c.classList.toggle('hidden', status !== 'all' && c.dataset.status !== status);
       }});
       btn.parentElement.querySelectorAll('.pill').forEach(p => {{
-        if (!p.textContent.includes('切换')) p.classList.toggle('active', p === btn);
+        if (!p.textContent.includes('切换') && !p.textContent.includes('导出') && !p.textContent.includes('复制')) {{
+          p.classList.toggle('active', p === btn);
+        }}
       }});
     }}
   </script>
