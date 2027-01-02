@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires `meigong` core skill (auto-installed by scripts/install.py) for `dedup` and `release` checks, Python 3.10+, and Pillow>=10.0.0.
 metadata:
   author: tiaotiaoba
-  version: "6.1.0"
+  version: "6.2.0"
   suite: meigong
   category: sku-card
 ---

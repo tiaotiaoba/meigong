@@ -5,7 +5,7 @@ license: MIT
 compatibility: Standalone or paired with the meigong hub skill. Automated QA scripts require Python 3.10+, Pillow>=10.0.0, NumPy>=1.24.0, FFmpeg, and ffprobe on PATH.
 metadata:
   author: tiaotiaoba
-  version: "6.1.0"
+  version: "6.2.0"
   suite: meigong
   category: video
 ---

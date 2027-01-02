@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires `meigong` core skill (auto-installed by scripts/install.py) for `dedup`, `release`, and `export`, Python 3.10+, and Pillow>=10.0.0. Optional external tools for factory PDF rasterization (e.g. pypdfium2 / pdftoppm) or HTML/SVG 2x screenshots (e.g. Playwright / Chromium).
 metadata:
   author: tiaotiaoba
-  version: "6.1.0"
+  version: "6.2.0"
   suite: meigong
   category: detail-page
 ---

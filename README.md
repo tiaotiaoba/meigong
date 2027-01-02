@@ -1,9 +1,9 @@
-# 美工 Skills V6.1.0 (Meigong Agent Skills)
+# 美工 Skills V6.2.0 (Meigong Agent Skills)
 
-> [English README](README.en.md) · [V6.1.0 更新日志](CHANGELOG.md) · [测试与宿主验证台账](TESTING.md) · [贡献规范](AGENTS.md) · [契约基准](evals/evals.json)
+> [English README](README.en.md) · [V6.2.0 更新日志](CHANGELOG.md) · [测试与宿主验证台账](TESTING.md) · [贡献规范](AGENTS.md) · [契约基准](evals/evals.json)
 
 面向 **工业品、制冷硬件与全品类电商团队** 的 AI 视觉生产与确定性质检 Agent Skills 套件。  
-对标 [agentskills.io](https://agentskills.io) 开放规范与 Google [`elephant-goldfish-model`](https://github.com/google/elephant-goldfish-model) 盲审隔离体系，将「**实物事实锁死 × 大胆高级审美 × 自动化确定性质检 × 多平台防拉伸导出**」融为一套开箱即用的生产流水线。
+对标 [agentskills.io](https://agentskills.io) 开放规范与 Google [`elephant-goldfish-model`](https://github.com/google/elephant-goldfish-model) 盲审隔离体系，将「**实物事实锁死 × `BRAND_DESIGN.md` 视觉宪章 × 7 大原子微调指令 × 自动化确定性质检 × 多平台防拉伸导出**」融为一套开箱即用的生产流水线。
 
 ---
 
@@ -12,9 +12,9 @@
 ```mermaid
 flowchart LR
   A["原始素材 & 官方 PDF"] --> B["meigong-qa contact<br/>清晰度/分辨率体检"]
-  B --> C["meigong-qa recommend<br/>视觉决策矩阵 + Fact Sheet"]
+  B --> C["meigong-qa recommend & design<br/>视觉决策矩阵 + Fact Sheet + BRAND_DESIGN.md"]
   C --> D["Product Identity Lock + 5S+R<br/>meigong-qa lint-prompt 预检"]
-  D --> E["双角色引擎分工<br/>Explorer 探索 -> Precision 2K 精化"]
+  D --> E["双角色引擎分工 & 7大原子微调<br/>Explorer 探索 -> Precision 2K 精化"]
   E --> F["Goldfish 只读盲审 + 确定性工具<br/>白底/透明度 · UV×1.55 · 400%微距 · 安全区 · 160/240px盲排"]
   F --> G["两段式 release 放行门禁<br/>init -> prep -> 填表与盲审 -> prep -> check -> report"]
   G --> H["meigong-qa export<br/>11 种预设防拉伸派生 + SHA-256 清单"]
@@ -26,7 +26,7 @@ flowchart LR
 
 | 技能 / 代理 | 定位与职责 | 核心特色 |
 | :--- | :--- | :--- |
-| [`meigong`](meigong/SKILL.md) | **美工总控** | 统筹全链路、视觉决策矩阵、提示词合规预检、双角色引擎路由、哈希放行与 HTML 看板 |
+| [`meigong`](meigong/SKILL.md) | **美工总控** | 统筹全链路、`BRAND_DESIGN.md` 双层视觉宪章、7 大中文原子微调指令、视觉决策矩阵、提示词预检与哈希放行看板 |
 | [`meigong-product-retouch`](meigong-product-retouch/SKILL.md) | **2K 棚拍白底精修** | 真实金属微哑光与干爽黑件肌理、自然接触影、不透明实底/白底纯度检验（`--white-bg`） |
 | [`meigong-main-image`](meigong-main-image/SKILL.md) | **多平台主图设计** | 搜索意图定主角、图文共生与替换试验、角标安全区叠加、**1:1 & 3:4 手机缩图盲排** |
 | [`meigong-detail-page`](meigong-detail-page/SKILL.md) | **详情页叙事设计** | 按误购风险排屏、明暗视觉呼吸节奏、原厂 PDF 矢量直出、淘宝 PC `1500px` & Amazon A+ |
@@ -73,6 +73,11 @@ python3 -m pip install -e ".[video]"
 ```bash
 # 1. 查询结构化视觉决策矩阵（品类 × 材质 × 平台，统一支持 taobao/tmall/jd/1688/tiktok/douyin/xhs 别名）
 meigong-qa recommend --category 三通 --material 紫铜 --platform taobao
+
+# 1b. BRAND_DESIGN.md 双层视觉宪章（初始化 / WCAG 2.1 对比度校验 / 改版回归 diff / 提示词块提取）
+meigong-qa design init work/BRAND_DESIGN.md --brand "品牌名" --platform taobao_tmall
+meigong-qa design lint work/BRAND_DESIGN.md
+meigong-qa design prompt-block work/BRAND_DESIGN.md
 
 # 2. 原始素材总览图与清晰度/分辨率体检
 meigong-qa contact work/contact.png raw_photos/

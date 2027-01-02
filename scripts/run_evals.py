@@ -29,6 +29,7 @@ for p in (SCRIPTS_ROOT, MEIGONG_SCRIPTS):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
+import brand_design  # noqa: E402
 import export_pack  # noqa: E402
 import macro_compare  # noqa: E402
 import meigong_cli  # noqa: E402
@@ -245,6 +246,28 @@ def run_all_evals() -> dict:
             }
         )
 
+        bd_v1 = tmp / "BRAND_DESIGN.v1.md"
+        bd_v2 = tmp / "BRAND_DESIGN.v2.md"
+        brand_design.init_brand_design(bd_v1, brand="TestValve", platform="taobao_tmall")
+        bd_lint = brand_design.lint_brand_design(bd_v1)
+        bd_v2.write_text(bd_v1.read_text(encoding="utf-8").replace("#B8422E", "#9E2A2B"), encoding="utf-8")
+        bd_diff = brand_design.diff_brand_design(bd_v1, bd_v2)
+        bd_pb = brand_design.extract_prompt_block(bd_v1)
+        bd_ok = (
+            bd_lint["pass"]
+            and bd_lint["summary"]["warnings"] == 0
+            and not bd_diff["regression"]
+            and "accent" in bd_diff["tokens"]["colors"]["modified"]
+            and "DESIGN SYSTEM (REQUIRED" in bd_pb["prompt_block"]
+        )
+        results.append(
+            {
+                "id": "e2e-brand-design-constitution",
+                "passed": bd_ok,
+                "evidence": f"lint_pass={bd_lint['pass']} regression={bd_diff['regression']} modified={bd_diff['tokens']['colors']['modified']}",
+            }
+        )
+
     passed = sum(1 for r in results if r["passed"])
     total = len(results)
     return {
@@ -260,7 +283,7 @@ def run_all_evals() -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run Meigong Skills V6.1.0 deterministic suite.")
+    parser = argparse.ArgumentParser(description="Run Meigong Skills V6.2.0 deterministic suite.")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     out = run_all_evals()
