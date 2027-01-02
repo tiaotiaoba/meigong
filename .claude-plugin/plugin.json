@@ -1,7 +1,7 @@
 {
   "name": "meigong",
-  "version": "6.0.0",
-  "description": "Industrial & E-Commerce Visual Production Agent Skills Suite (8 skills + deterministic QA CLI + HTML QA Dashboard).",
+  "version": "6.2.0",
+  "description": "Industrial and e-commerce visual production skills with deterministic QA gates.",
   "author": {
     "name": "tiaotiaoba",
     "url": "https://github.com/tiaotiaoba/meigong"
@@ -30,5 +30,8 @@
     "./meigong-photo-replacement",
     "./meigong-technical-visual",
     "./meigong-video"
+  ],
+  "agents": [
+    "./.claude-plugin/agents/meigong-redteam-reviewer.md"
   ]
 }

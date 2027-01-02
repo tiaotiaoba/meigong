@@ -1,6 +1,7 @@
 interface:
   display_name: "技术视觉图"
   short_description: "工业品技术视觉与应用场景图：呈现结构示意、工作原理、流向逻辑与真实安装案例，区分实拍与示意。"
+  brand_color: "#2563EB"
   icon_small: "./assets/icon.svg"
   icon_large: "./assets/icon.svg"
   default_prompt: "使用 $meigong-technical-visual 制作有技术资料依据的产品结构示意或应用场景图。"

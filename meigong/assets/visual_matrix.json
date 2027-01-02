@@ -1,6 +1,6 @@
 {
-  "schema_version": "6.0",
-  "description": "Structured e-commerce & industrial visual intelligence matrix mapping product categories, materials, lighting spaces, and platform hard constraints to actionable production decisions.",
+  "schema_version": "6.1.0",
+  "description": "Structured e-commerce & industrial visual intelligence matrix mapping product categories, materials, lighting spaces, and platform hard constraints / safe zones to actionable production decisions.",
   "spaces": {
     "S1_pure_white": {
       "name": "S1 极白无影棚",
@@ -28,7 +28,7 @@
       "hex_range": ["#1E2228", "#2A3038"],
       "best_for": ["细节工艺剖析屏", "紫铜/黄铜/不锈钢旗舰首图", "详情页明暗节奏反差屏"],
       "lighting": "主雕塑光勾勒金属拉丝 + 必补干净冷白/冷灰轮廓背光拉开黑件与线束边缘",
-      "risk": "背景灰白云团、黑塑料油光、黑件融进背景（必须跑 UV 1.55x/1.35x 核验）"
+      "risk": "背景灰白云团、黑塑料油光、黑件融进背景（必须跑 UV 亮度×1.55 + 对比度×1.35 核验）"
     }
   },
   "categories": {
@@ -119,7 +119,7 @@
       ],
       "gotchas": [
         "全家福/复杂 SKU 图最容易比单品图显灰显脏，交付前必做同套横向显脏扫描",
-        "多规格套装图交付前必跑 set_dedup.py 排除一图换字"
+        "多规格套装图交付前必跑 dedup 排除一图换字"
       ]
     },
     "general_ecommerce": {
@@ -135,7 +135,7 @@
         "使用广告法违禁绝对化用语（全网第一/最好/根治等）"
       ],
       "gotchas": [
-        "先查目标平台安全区（淘宝活动角标、TikTok 底部 35% 与右侧 64px 遮挡区、Amazon 纯白底零文字）",
+        "先查目标平台安全区（淘宝活动角标、TikTok 9:16 底部 35% 与右侧 >=64px 遮挡区、Amazon 纯白底零叠加字）",
         "保护产品原生包装文字，禁止让“无叠加文字”指令误删包装印刷字"
       ]
     }
@@ -181,61 +181,133 @@
   "platforms": {
     "taobao_tmall": {
       "label": "淘宝 / 天猫",
+      "aliases": ["taobao", "tmall", "tb", "淘宝", "天猫"],
       "main_1_1": "1440x1440",
       "main_3_4": "1440x1920",
       "detail_mobile": "1752x2336 (export 750px wide for legacy mobile if required)",
       "detail_pc": "1500px wide HD (PC 750px deprecated)",
       "safe_zones": "四边留白 >=6%；避开左上/左下/右下大促与包邮角标区（约 12%-15% 角落区）",
+      "safe_zone_spec": {
+        "default": {
+          "margin": 0.06,
+          "occlusions": [
+            {"label": "Top-Left Promo Badge", "box": [0.0, 0.0, 0.22, 0.14]},
+            {"label": "Bottom-Right Price/Tag", "box": [0.68, 0.86, 1.0, 1.0]},
+            {"label": "Bottom-Left Tag", "box": [0.0, 0.88, 0.28, 1.0]}
+          ]
+        }
+      },
       "text_policy": "允许高识别核心卖点字，严禁广告法极限词；白底第五张/母图要求纯白无字",
       "thumbnail_test": [160, 240]
     },
     "pdd": {
       "label": "拼多多",
+      "aliases": ["pdd", "pinduoduo", "拼多多"],
       "main_1_1": "1440x1440 (min 800x800)",
       "detail_mobile": "750px-1200px wide",
       "safe_zones": "四边留白 >=6%；底部 12% 避开百亿补贴/价格标签条",
+      "safe_zone_spec": {
+        "default": {
+          "margin": 0.06,
+          "occlusions": [
+            {"label": "Top-Left Activity", "box": [0.0, 0.0, 0.24, 0.14]},
+            {"label": "Bottom Subsidy Bar", "box": [0.0, 0.88, 1.0, 1.0]}
+          ]
+        }
+      },
       "text_policy": "高对比大字直给品类与规格差异，严禁虚假促销角标与绝对化用语",
       "thumbnail_test": [160, 240]
     },
     "jd_1688": {
       "label": "京东 / 1688",
+      "aliases": ["jd", "1688", "alibaba_cn", "京东"],
       "main_1_1": "1440x1440 (min 800x800)",
       "detail_pc": "1500px wide (or 790px/990px per store spec)",
       "safe_zones": "四边留白 >=5%；1688 工业品强调完整型号、起订/规格清晰与原厂参数表",
+      "safe_zone_spec": {
+        "default": {
+          "margin": 0.05,
+          "occlusions": [
+            {"label": "Top-Left Brand/Promo", "box": [0.0, 0.0, 0.2, 0.12]},
+            {"label": "Bottom-Right Spec Tag", "box": [0.72, 0.88, 1.0, 1.0]}
+          ]
+        }
+      },
       "text_policy": "严禁盗用品牌标；参数与实拍高度一致，突出型号 P/N 与选型表",
       "thumbnail_test": [160, 240]
     },
     "amazon": {
       "label": "Amazon (US/EU/JP)",
+      "aliases": ["amazon", "amz", "亚马逊"],
       "main_1_1": "2000x2000 (min 1000x1000 for zoom)",
       "detail_aplus_standard": "970x600",
       "detail_aplus_premium": "1464x600",
       "safe_zones": "Main Image: 100% pure white #FFFFFF background, product fills ~85% of frame, ZERO overlay text/badges/watermarks (native packaging print preserved)",
+      "safe_zone_spec": {
+        "default": {
+          "margin": 0.075,
+          "occlusions": []
+        }
+      },
       "text_policy": "Main image forbids ALL overlay text/graphics; secondary slots & A+ allow clean typography and spec charts",
       "thumbnail_test": [160, 240]
     },
     "tiktok_shop": {
       "label": "TikTok Shop / 抖音电商",
+      "aliases": ["tiktok", "tiktok_shop", "tt", "douyin", "抖音"],
       "main_1_1": "1440x1440",
       "video_vertical": "1080x1920 (9:16)",
-      "safe_zones": "9:16 竖屏：底部 35% 避开标题/购物车遮挡，右侧 >=64px 避开点赞评论图标，顶部 10% 避开状态栏",
+      "safe_zones": "9:16 竖屏：底部 35% 避开标题/购物车遮挡，右侧 >=64px（约 6%）避开点赞评论图标，顶部 10% 避开状态栏；1:1 商品主图四边留白 >=6%",
+      "safe_zone_spec": {
+        "vertical": {
+          "min_aspect_h_over_w": 1.35,
+          "margin": 0.05,
+          "occlusions": [
+            {"label": "Top Status Bar (10%)", "box": [0.0, 0.0, 1.0, 0.10]},
+            {"label": "Right Action Rail (>=64px / 6%)", "box": [0.94, 0.35, 1.0, 0.85]},
+            {"label": "Bottom Caption/Cart (35%)", "box": [0.0, 0.65, 1.0, 1.0]}
+          ]
+        },
+        "default": {
+          "margin": 0.06,
+          "occlusions": [
+            {"label": "Top-Left Promo Tag", "box": [0.0, 0.0, 0.22, 0.12]}
+          ]
+        }
+      },
       "text_policy": "禁跨平台水印、禁二维码、强调真实动作与首 2 秒结果直给",
       "thumbnail_test": [160, 240]
     },
     "shopify_dtc": {
       "label": "Shopify / 独立站",
+      "aliases": ["shopify", "dtc", "独立站"],
       "main_1_1": "2048x2048",
       "main_4_5": "1440x1800",
       "banner_desktop": "1920x1080",
-      "safe_zones": "保持品牌统一留白与色板，支持 WebP/JPEG 轻量交付与 2K 原稿留档",
+      "safe_zones": "保持品牌统一留白与色板，支持 WebP/JPG 轻量交付与 2K 原稿留档",
+      "safe_zone_spec": {
+        "default": {
+          "margin": 0.06,
+          "occlusions": []
+        }
+      },
       "text_policy": "画册级低噪克制，减少营销贴纸，注重材质与真实场景信任",
       "thumbnail_test": [160, 240]
     },
     "xiaohongshu": {
       "label": "小红书",
+      "aliases": ["xiaohongshu", "xhs", "rednote", "小红书"],
       "main_3_4": "1440x1920 (3:4)",
       "main_1_1": "1440x1440",
       "safe_zones": "3:4 首图上下留白 >=8%，避开底部标题与互动条",
+      "safe_zone_spec": {
+        "default": {
+          "margin": 0.08,
+          "occlusions": [
+            {"label": "Bottom Title & Bar (16%)", "box": [0.0, 0.84, 1.0, 1.0]}
+          ]
+        }
+      },
       "text_policy": "去硬广感，强化实拍质感、对比结果与轻杂志感标题",
       "thumbnail_test": [160, 240]
     }

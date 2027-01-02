@@ -1,7 +1,7 @@
-# 大胆审美与高级设计宪法（Art Direction V6.0）
+# 大胆审美与高级设计宪法（Art Direction V6.1.0）
 
 > **何时加载**：探索主图/详情/SKU 创意方向、打破呆板网格模板或构建明暗节奏前读取。
-> **快速查询**：运行 `python3 meigong/scripts/meigong_cli.py recommend --category <品类> --material <材质> --platform <平台>` 直接从 `assets/visual_matrix.json` 提取配色空间、材质布光与避坑清单。
+> **快速查询**：运行 `meigong-qa recommend --category <品类> --material <材质> --platform <平台>`（或 `python3 <skills_dir>/meigong/scripts/meigong_cli.py recommend ...`）直接从 `assets/visual_matrix.json` 提取配色空间、材质布光与避坑清单。
 > **核心命题**：**事实层（Truth）与创意层（Art Direction）彻底解耦**。高级感来自 **真实物理材质质感 + 纯粹建筑光影空间 + 从产品形态长出来的字形张力**，绝不靠廉价特效堆砌。
 
 ## 一、明确淘汰清单（一经出现即降级返修）

@@ -1,9 +1,10 @@
 interface:
   display_name: "白底精修"
-  short_description: "工业品与制冷配件白底精修：抠图、去污去油去黑影与材质净化，严格保护真实结构与刻字细节。"
+  short_description: "工业品 2K 棚拍纯白底母图精修：去污去油、保留微哑光肌理与自然接触影，校验白底纯度。"
+  brand_color: "#2563EB"
   icon_small: "./assets/icon.svg"
   icon_large: "./assets/icon.svg"
-  default_prompt: "使用 $meigong-product-retouch 对实拍产品做白底精修与去污去黑影，保留真实结构与标签细节。"
+  default_prompt: "使用 $meigong-product-retouch 基于干净实拍做 2K 棚拍重打光与 #FFFFFF 纯白底收口，保留真实微哑光材质与原物刻字，并校验白底纯度。"
 
 policy:
   allow_implicit_invocation: true

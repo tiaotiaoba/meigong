@@ -1,0 +1,37 @@
+{
+  "name": "meigong",
+  "version": "6.2.0",
+  "description": "Industrial and e-commerce visual production skills with deterministic QA gates.",
+  "author": {
+    "name": "tiaotiaoba",
+    "url": "https://github.com/tiaotiaoba/meigong"
+  },
+  "homepage": "https://github.com/tiaotiaoba/meigong",
+  "repository": "https://github.com/tiaotiaoba/meigong",
+  "license": "MIT",
+  "skills": "./",
+  "interface": {
+    "displayName": "Meigong Visual Skills",
+    "shortDescription": "E-commerce visual QA skills",
+    "longDescription": "Production-grade industrial hardware and e-commerce visual skills suite (8 modular skills) with Product Identity Lock, prompt compliance linting, white-background purity verification, 400% macro inspection, safe-zone overlays, hash-bound release gates, interactive HTML QA dashboards, and multi-platform export.",
+    "developerName": "tiaotiaoba",
+    "brandColor": "#2563EB",
+    "category": "Productivity",
+    "capabilities": [
+      "Retouch 2K pure-white product masters",
+      "Design search-first main images and SKU cards",
+      "Lint prompts and verify multi-platform QA gates",
+      "Direct product video edits and timeline checks"
+    ],
+    "defaultPrompt": [
+      "Audit these product photos and recommend a visual direction.",
+      "Plan a 2K pure-white master and matching SKU cards with verified specs.",
+      "Run pre-flight prompt lint and build the HTML visual QA dashboard."
+    ],
+    "websiteURL": "https://github.com/tiaotiaoba/meigong",
+    "supportURL": "https://github.com/tiaotiaoba/meigong/issues",
+    "termsOfServiceURL": "https://github.com/tiaotiaoba/meigong/blob/main/LICENSE",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg"
+  }
+}

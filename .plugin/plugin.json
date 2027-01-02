@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "meigong",
+  "version": "6.2.0",
+  "description": "Industrial and e-commerce visual production skills with deterministic QA gates.",
+  "author": {
+    "name": "tiaotiaoba",
+    "url": "https://github.com/tiaotiaoba/meigong"
+  },
+  "homepage": "https://github.com/tiaotiaoba/meigong",
+  "repository": "https://github.com/tiaotiaoba/meigong",
+  "license": "MIT"
+}

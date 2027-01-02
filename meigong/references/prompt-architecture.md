@@ -1,7 +1,7 @@
-# 提示词工程、身份锁与合规净化规范（Prompt Architecture V6.0）
+# 提示词工程、身份锁与合规净化规范（Prompt Architecture V6.1.0）
 
 > **何时加载**：编写图像生成/编辑提示词、配置产品身份锁（Identity Lock）或排查 AI 错字/假 UI/违禁词前读取。
-> 发图前务必跑预检脚本：`python3 meigong/scripts/meigong_cli.py lint-prompt --text "..." --mode <generate|edit|white-bg>`。
+> 发图前务必跑预检脚本：`python3 <skills_dir>/meigong/scripts/meigong_cli.py lint-prompt --text "..." --mode <generate|edit|white-bg>`（或 `meigong-qa lint-prompt ...`）。
 
 ## 一、Product Identity Lock（产品身份锁 — 永远第一段）
 
@@ -17,27 +17,27 @@
 ## 二、5S + R 结构化发图框架
 
 - **Subject（主体）**：Identity Lock + 每张参考图的唯一职责声明（图 1 规定主体轮廓与方向，图 2 仅补局部细节，图 3 仅借光影版式绝不借结构）。
-- **Style（风格）**：空间类型（S1–S4）、字形气质、克制指标（同屏字体 ≤2 种、字级 ≤3 级、有彩色 ≤3 个）。
+- **Style（风格）**：空间类型（S1–S4，定义与色值见 [大胆审美与高级设计](art-direction.md)）、字形气质、克制指标（同屏字体 ≤2 种、字级 ≤3 级、有彩色 ≤3 个）。
 - **Shot（机位）**：视角、主体占幅（如 65%–76%）、四边安全留白（≥6%）、自然出画规则。
 - **Setting（空间）**：单一纯粹建筑光影空间，无杂乱背景道具。
 - **Scene Lighting（布光）**：主光、柔光补光、暗底冷灰轮廓背光、柔和物理接触影。
-- **R（硬性约束与 Keep Clause）**：逐字核准新增文案、原生刻字保护、未点名区域锁定（局部改图必带 Keep Clause）。
+- **Restrictions / R（硬性约束与 Keep Clause）**：逐字核准新增文案、原生刻字保护、未点名区域锁定（局部改图必带 Keep Clause）。
 
 ## 三、提示词禁词与原生文字保护（防假 UI / 防删原标）
 
 以下词汇**仅可用于内部路由决策，严禁直接进入图像生成提示词**，否则模型极易渲染出假手机界面、虚假促销角标或水印：
 
-- **平台名**：淘宝、天猫、拼多多、京东、小红书、抖音、1688、Amazon、TikTok、Instagram、Shopify 等。
-- **界面与广告词**：截图、电商界面、促销角标、大促标签、包邮角标、ad badge、sponsored、buy now button、like button、UI overlay。
-- **广告法极限词与夸大词**：全网第一、销量第一、国家级、最高级、最好、顶级、全网最低、绝对、永久、根治、100%还原、完全一致、零差异。
+- **平台名**：淘宝、天猫、拼多多、京东、小红书、抖音、1688（型号如 `EXV-1688` 已做边界豁免）、Amazon、TikTok、Instagram、Shopify 等。
+- **界面与广告词**：截图、电商界面、促销角标、大促标签、包邮角标、watermark、ad badge、sponsored、buy now button、like button、UI overlay。
+- **广告法极限词与夸大词**：全网第一、销量第一、国家级、最高级、最好、顶级、全网最低、绝对第一/领先/安全/有效、永久（豁免`永久磁`）、根治、100%还原、完全一致、零差异（`绝对压力`/`绝对值`/`绝对零重叠`等技术表达不受误伤）。
 
 > **受保护词透传（Protected Copy）**：用户明确提供的品牌名、型号或合法指定文案通过 `--protected` 保护，原样透传不篡改。
-> **原生包装文字保护（Required Positive Instruction）**：凡提示词要求“无文字 / 无叠加字 / 纯白无字母图”时，**必须同时附带正向保护句**：
+> **原生包装文字保护（Required Positive Instruction）**：凡提示词要求“无文字 / 无叠加字 / 纯白无字母图 / 零叠加文字”时，**必须同时附带正向保护句**：
 > `Preserve all original printed text, embossed markings, laser engravings, and nameplate details natively on the product body verbatim.`
 
-## 四、正向材质与三防表述（取代否定词）
+## 四、正向材质与视觉三防表述（取代否定词）
 
-AI 图像模型对“不要 X / 无 X”容易反向激活 X，一律改用可见的正向物理目标：
+AI 图像模型对“不要 X / 无 X”容易反向激活 X，一律改用可见的正向物理目标（`视觉三防` = 防塑料油光、防背景灰斑云团、防暗部与刻字发糊）：
 
 | 容易翻车的否定写法 | 推荐的正向物理写法 |
 | :--- | :--- |
@@ -45,6 +45,7 @@ AI 图像模型对“不要 X / 无 X”容易反向激活 X，一律改用可�
 | 去黑影、无阴影、不要阴影 | 顶部大面积柔光箱 + 两侧柔光补光，底部仅留浅淡中性自然物理接触影 |
 | 不要模糊、不要脏背景 | 锐利微距对焦、无缝均一纯净背景表面、清晰金属车削纹与边缘轮廓 |
 | 不要黑成一团 | 主体后方补一道干净柔和的冷灰轮廓背光，清晰分离黑色壳体与线束边界 |
+| 不要水印 / no watermark | 纯净无缝背景，仅保留产品本体原有铭牌与刻字 |
 
 ## 五、可复用提示词模板（提交前须替换所有尖括号）
 

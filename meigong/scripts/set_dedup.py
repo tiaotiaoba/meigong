@@ -13,17 +13,20 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
+try:
+    from ._common import IMAGE_EXTS as EXTS, collect_images, composite_to_rgb
+except ImportError:
+    _dir = str(Path(__file__).resolve().parent)
+    if _dir not in sys.path:
+        sys.path.insert(0, _dir)
+    from _common import IMAGE_EXTS as EXTS, collect_images, composite_to_rgb
 
 
 class HistVector(list):
-    """Lightweight 512-bin normalized histogram compatible with numpy-style .argmax() / .sum()."""
+    """Lightweight 512-bin normalized histogram providing .argmax() compatibility."""
 
     def argmax(self) -> int:
         return max(range(len(self)), key=self.__getitem__)
-
-    def sum(self) -> float:
-        return float(sum(self))
 
 
 def _crop_center(im: Image.Image, ratio: float) -> Image.Image:
@@ -53,7 +56,7 @@ def dhash(im: Image.Image, size: int = 8) -> list[bool]:
 
 
 def hist(im: Image.Image) -> HistVector:
-    small = im.convert("RGB").resize((128, 128), Image.Resampling.BILINEAR)
+    small = composite_to_rgb(im, bg_color="#FFFFFF").resize((128, 128), Image.Resampling.BILINEAR)
     bins = [0] * 512
     for r, g, b in _pixels(small):
         bins[(r // 32) * 64 + (g // 32) * 8 + (b // 32)] += 1
@@ -121,23 +124,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="输出结构化 JSON")
     args = parser.parse_args(argv)
 
-    files: list[Path] = []
-    for raw in args.inputs:
-        p = Path(raw)
-        if p.is_dir():
-            files += sorted(
-                f for f in p.iterdir() if f.suffix.lower() in EXTS and ".bak" not in f.name
-            )
-        elif p.is_file():
-            files.append(p)
-    files = list(dict.fromkeys(f.resolve() for f in files if f.is_file()))
+    files = collect_images(args.inputs, strict_missing=False)
     if len(files) < 2:
         parser.error("至少需要 2 张图片进行比对")
 
     try:
         res = analyze_pairs(files, threshold=args.threshold, crop_center=args.crop_center)
-    except ValueError as exc:
-        parser.error(str(exc))
+    except (OSError, ValueError) as exc:
+        print(json.dumps({"pass": False, "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        return 1
 
     if args.json:
         print(json.dumps(res, ensure_ascii=False, indent=2))

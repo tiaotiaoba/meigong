@@ -1,6 +1,7 @@
 interface:
   display_name: "电商主图"
   short_description: "让手机搜索首图一眼认出品类和关键型号，轮播图用实物解释卖点。"
+  brand_color: "#2563EB"
   icon_small: "./assets/icon.svg"
   icon_large: "./assets/icon.svg"
   default_prompt: "使用 $meigong-main-image 基于实拍素材设计电商主图，按页面用途自由构图，先做手机缩图盲看，再放大对照原片。"

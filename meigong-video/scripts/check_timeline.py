@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -14,9 +15,12 @@ from pathlib import Path
 
 
 def probe(path, kind):
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        raise ValueError("Required tool 'ffprobe' not found on PATH.")
     res = subprocess.run(
         [
-            "ffprobe",
+            ffprobe,
             "-v",
             "error",
             "-select_streams",
@@ -64,13 +68,15 @@ def timestamps(path):
 
 def compare(video, clips, stems, cues, audio):
     fps = Fraction(video["avg_frame_rate"])
+    if video.get("nb_frames") in (None, "", "N/A"):
+        raise ValueError("video stream is missing nb_frames metadata")
     count = int(video["nb_frames"])
     if not clips or fps <= 0 or count <= 0:
         raise ValueError("need non-empty constant-frame-rate tracks")
     if any(Fraction(c["avg_frame_rate"]) != fps for c in clips):
         raise ValueError("frame rates differ, supply a normalized timeline")
-    if any(int(c["nb_frames"]) <= 0 for c in clips):
-        raise ValueError("empty clip")
+    if any(c.get("nb_frames") in (None, "", "N/A") or int(c["nb_frames"]) <= 0 for c in clips):
+        raise ValueError("empty clip or missing nb_frames metadata")
     expected = sum(int(c["nb_frames"]) for c in clips)
     end = Fraction(count, 1) / fps
     issues = []
@@ -115,7 +121,7 @@ def main():
         print(json.dumps(data, ensure_ascii=False, indent=2))
         return 1 if data["issues"] else 0
     except (KeyError, ValueError, OSError, ZeroDivisionError) as exc:
-        print(json.dumps({"error": str(exc), "scope": "unverified"}))
+        print(json.dumps({"error": str(exc), "scope": "unverified"}, ensure_ascii=False))
         return 2
 
 

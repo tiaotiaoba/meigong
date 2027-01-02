@@ -2,15 +2,15 @@
 name: meigong-video
 description: 工业品与电商商品主图视频、实拍演示、广告分镜、跨机位精剪、动感字幕、双音轨混音与可复剪包交付专项。按买家首要购买疑问先验证最难关键镜头，再制作全片，联动共享 Fact Sheet 与 FFmpeg 机械质检/直切时间线核验。不负责静态商品图制作（交 meigong 及静态专项）。
 license: MIT
-compatibility: Standalone or paired with the meigong hub skill. Automated QA scripts require Python 3.10+, Pillow>=10, NumPy>=1.24, FFmpeg, and ffprobe on PATH.
+compatibility: Standalone or paired with the meigong hub skill. Automated QA scripts require Python 3.10+, Pillow>=10.0.0, NumPy>=1.24.0, FFmpeg, and ffprobe on PATH.
 metadata:
   author: tiaotiaoba
-  version: "6.0"
+  version: "6.2.0"
   suite: meigong
   category: video
 ---
 
-# 电商视频制作与交付专项 V6.0
+# 电商视频制作与交付专项 V6.1.0
 
 > 开工策划、制作或返修先读 [按购买疑问选择证据与试镜](references/buyer-evidence.md)；做实拍广告、动态标题或双音轨版本时读 [动感字幕与实拍剪辑示例](references/action-titles.md)。
 
@@ -20,20 +20,20 @@ metadata:
 Progress Checklist:
 - [ ] Step 1 锁买家首要疑问与共享 Fact Sheet（型号/配置/证据来源/绝对禁写项），定出最可能返工的一幕
 - [ ] Step 2 按镜头建表（疑问｜源文件与入出点｜动作前后变化｜字幕增量｜不可暗示结果），先验最难短段
-- [ ] Step 3 静音缩图盲看品类/结果/自备件 + 平台安全区核对（抖音/TikTok 底 35% 与右 64px 避让）
+- [ ] Step 3 静音缩图盲看品类/结果/自备件 + 平台安全区核对（抖音/TikTok 9:16 底 35% 与右 ≥64px 避让）
 - [ ] Step 4 全片精剪、跨机位调色、动作点音效与双音轨混音（以画面总帧数为基准对齐音轨）
 - [ ] Step 5 跑 video_qa.py + check_timeline.py + 原速连续观听 → 交付成片、封面、可复剪包与诚实报告
 ```
 
 ## 二、镜头、动作与证据红线
 
-- **共享事实、独立验真**：若存在 `meigong` 的 `Fact Sheet` 或 `release.json`，直接复用型号、配置、配件清单与禁写边界，导演对镜头中的接口、铭牌、刻度方向与附件数量独立验真。
+- **共享事实、独立验真**：若同时安装了 `meigong` 核心且存在 `Fact Sheet` 或 `release.json`，直接复用型号、配置、配件清单与禁写边界；单装本技能时直接按本页要求记录型号、配置与禁写项，导演对镜头中的接口、铭牌、刻度方向与附件数量独立验真。
 - **动作因果连贯**：拆下的部件不能在下一镜无故重现；镜头只展示安装时，字幕绝不写成已完成加工；更换附件或规格时明确交代，不剪成一次连续性能测试。
 - **优先实拍、严审生成**：关键动作优先实拍，高像素照片适合型号/刻度/清单特写（静帧推拉如实标明）。生成镜头先验首中尾与运动过程，逐帧查手部与零件接触、铭牌漂移与形变；失真即停用该镜，严禁用锐化、加速或超分掩盖。
 - **缺关键实证立即停拍索料**：一次说清已查素材、缺失视角与动作起止状态，不重拍已证明部分。
 - **渠道画幅与安全区**：
   - 淘宝/天猫/Amazon 主图视频：`1:1` 或 `3:4` / `16:9`（按投放槽位），优先静音可读。
-  - TikTok / 抖音 `9:16`（`1080×1920`）：**底部 `35%`、右侧 `≥64px`、顶部 `10%` 严禁放关键字幕、型号或核心接触点**；禁跨平台水印与二维码。
+  - TikTok / 抖音 `9:16`（`1080×1920`）：**底部 `35%`、右侧 `≥64px`（约 `6%`）、顶部 `10%` 严禁放关键字幕、型号或核心接触点**；禁跨平台水印与二维码。
 - **费用与模型核对**：指定生成/超分模型须核对可用性与回执，底层版本未返回写 `unverified`，禁静默换轻量版或超额扣费。
 
 ## 三、让动作带动文字与声音
@@ -45,7 +45,7 @@ Progress Checklist:
 
 ## 四、机械质检、时间线核对与诚实交付
 
-按需求交付播放版、母版、封面和可复剪包（有序无字片段、字幕、独立 BGM/SFX 分轨与剪辑说明）。以下命令从本技能目录运行（依赖 Python 3.10+、Pillow、NumPy、FFmpeg 与 ffprobe）：
+按需求交付播放版、母版、封面和可复剪包（有序无字片段、字幕、独立 BGM/SFX 分轨与剪辑说明）。以下命令从**本技能目录**（`meigong-video/`）运行（依赖 Python 3.10+、Pillow、NumPy、FFmpeg 与 ffprobe）：
 
 ```bash
 python3 scripts/video_qa.py film.mp4 --out qa --expect-ratio 1:1 --require-audio --check-black --check-motion --strict-loudness

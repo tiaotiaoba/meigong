@@ -1,48 +1,17 @@
 {
-  "name": "meigong-skills",
-  "version": "6.0.0",
-  "description": "Industrial & E-Commerce Visual Production Agent Skills Suite (V6.0) for Antigravity, Codex, Claude Code, Cursor, and Windsurf.",
-  "repository": "https://github.com/tiaotiaoba/meigong",
-  "skills": [
+  "name": "meigong",
+  "interface": {
+    "displayName": "Meigong Visual Skills"
+  },
+  "plugins": [
     {
       "name": "meigong",
-      "path": "./meigong",
-      "category": "orchestration"
-    },
-    {
-      "name": "meigong-product-retouch",
-      "path": "./meigong-product-retouch",
-      "category": "retouch"
-    },
-    {
-      "name": "meigong-main-image",
-      "path": "./meigong-main-image",
-      "category": "main-image"
-    },
-    {
-      "name": "meigong-detail-page",
-      "path": "./meigong-detail-page",
-      "category": "detail-page"
-    },
-    {
-      "name": "meigong-sku-card",
-      "path": "./meigong-sku-card",
-      "category": "sku-card"
-    },
-    {
-      "name": "meigong-photo-replacement",
-      "path": "./meigong-photo-replacement",
-      "category": "photo-edit"
-    },
-    {
-      "name": "meigong-technical-visual",
-      "path": "./meigong-technical-visual",
-      "category": "technical-visual"
-    },
-    {
-      "name": "meigong-video",
-      "path": "./meigong-video",
-      "category": "video"
+      "source": "./",
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
     }
   ]
 }

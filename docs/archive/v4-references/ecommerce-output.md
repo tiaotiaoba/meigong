@@ -1,3 +1,6 @@
+> [!WARNING]
+> **ARCHIVED V4.x DOCUMENT — SUPERSEDED BY V6.1.0.** Retained strictly for historical reference. Do NOT apply legacy rules (such as local cutout white-background retouching or negative-shadow prompts) in active workflows; see [`meigong/SKILL.md`](../../../meigong/SKILL.md).
+
 # 电商图片输出规范
 
 ## 通用

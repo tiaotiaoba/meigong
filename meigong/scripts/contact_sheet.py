@@ -11,24 +11,22 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat
+from PIL import Image, ImageDraw, ImageFilter, ImageOps, ImageStat
 
-EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
+try:
+    from ._common import IMAGE_EXTS as EXTS, collect_images, composite_to_rgb, load_font
+except ImportError:
+    _dir = str(Path(__file__).resolve().parent)
+    if _dir not in sys.path:
+        sys.path.insert(0, _dir)
+    from _common import IMAGE_EXTS as EXTS, collect_images, composite_to_rgb, load_font
+
 CELL = 360
 LABEL_H = 56
 
 
 def collect(inputs: list[str]) -> list[Path]:
-    files: list[Path] = []
-    for raw in inputs:
-        p = Path(raw)
-        if p.is_dir():
-            files += sorted(
-                f for f in p.iterdir() if f.suffix.lower() in EXTS and ".bak" not in f.name
-            )
-        elif p.is_file():
-            files.append(p)
-    return list(dict.fromkeys(f.resolve() for f in files if f.is_file()))
+    return collect_images(inputs, strict_missing=False)
 
 
 def sharpness(im: Image.Image) -> float:
@@ -42,24 +40,6 @@ def mean_luma(im: Image.Image) -> float:
     g = im.convert("L")
     g.thumbnail((400, 400))
     return float(ImageStat.Stat(g).mean[0])
-
-
-def load_font(size: int) -> ImageFont.ImageFont:
-    candidates = (
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "NotoSansCJK-Regular.ttc",
-        "PingFang.ttc",
-        "msyh.ttc",
-        "simhei.ttf",
-        "DejaVuSans.ttf",
-    )
-    for name in candidates:
-        try:
-            return ImageFont.truetype(name, size)
-        except OSError:
-            continue
-    return ImageFont.load_default()
 
 
 def build_contact_sheet(
@@ -82,9 +62,10 @@ def build_contact_sheet(
         with Image.open(path) as raw_im:
             im = ImageOps.exif_transpose(raw_im)
             w, h = im.size
-            sharp = sharpness(im)
-            luma = mean_luma(im)
-            thumb = im.convert("RGB")
+            rgb = composite_to_rgb(im, bg_color="#FFFFFF")
+            sharp = sharpness(rgb)
+            luma = mean_luma(rgb)
+            thumb = rgb.copy()
             thumb.thumbnail((CELL - 12, CELL - 12), Image.Resampling.LANCZOS)
 
         flags: list[str] = []
@@ -148,17 +129,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="输出结构化 JSON 并写同名 .json")
     args = parser.parse_args(argv)
 
-    files = collect(args.inputs)
-    if not files:
-        parser.error("没有找到图片")
+    try:
+        files = collect(args.inputs)
+        if not files:
+            raise ValueError("没有找到图片")
+        res = build_contact_sheet(
+            args.output,
+            files,
+            cols=args.cols,
+            min_px=args.min_px,
+            blur_threshold=args.blur_threshold,
+        )
+    except (OSError, ValueError, Image.DecompressionBombError) as exc:
+        print(json.dumps({"pass": False, "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
+        return 1
 
-    res = build_contact_sheet(
-        args.output,
-        files,
-        cols=args.cols,
-        min_px=args.min_px,
-        blur_threshold=args.blur_threshold,
-    )
     if args.json:
         json_path = args.output.with_suffix(".json")
         json_path.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
