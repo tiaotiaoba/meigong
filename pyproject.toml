@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meigong-skills"
-version = "6.0.0"
+version = "6.1.0"
 description = "Industrial & E-Commerce Visual Production Agent Skills Suite with deterministic QA, prompt linting, multi-platform export, and HTML QA dashboard."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -18,12 +18,20 @@ dependencies = [
 video = [
   "numpy>=1.24.0",
 ]
-full = [
-  "numpy>=1.24.0",
-]
 
 [project.scripts]
 meigong-qa = "meigong.scripts.meigong_cli:main"
 
-[tool.setuptools]
-py-modules = []
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["meigong", "meigong.*"]
+
+[tool.setuptools.package-data]
+meigong = [
+  "SKILL.md",
+  "agents/*.yaml",
+  "assets/*.svg",
+  "assets/*.json",
+  "assets/templates/*.md",
+  "references/*.md",
+]

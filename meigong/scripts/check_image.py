@@ -15,27 +15,29 @@ import sys
 from functools import reduce
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont, ImageOps, ImageStat
+from PIL import Image, ImageChops, ImageDraw, ImageOps, ImageStat
 
-UV_BRIGHTNESS = 1.55
-UV_CONTRAST = 1.35
-
-
-def load_font(size: int = 20) -> ImageFont.ImageFont:
-    for candidate in (
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "NotoSansCJK-Regular.ttc",
-        "PingFang.ttc",
-        "msyh.ttc",
-        "simhei.ttf",
-        "DejaVuSans.ttf",
-    ):
-        try:
-            return ImageFont.truetype(candidate, size)
-        except OSError:
-            continue
-    return ImageFont.load_default()
+try:
+    from ._common import (
+        UV_BRIGHTNESS,
+        UV_CONTRAST,
+        composite_to_rgb,
+        has_non_opaque_alpha,
+        load_font,
+        render_uv_image,
+    )
+except ImportError:
+    _dir = str(Path(__file__).resolve().parent)
+    if _dir not in sys.path:
+        sys.path.insert(0, _dir)
+    from _common import (
+        UV_BRIGHTNESS,
+        UV_CONTRAST,
+        composite_to_rgb,
+        has_non_opaque_alpha,
+        load_font,
+        render_uv_image,
+    )
 
 
 def parse_wh(spec: str) -> tuple[int, int]:
@@ -52,8 +54,9 @@ def parse_range(spec: str) -> tuple[float, float]:
 
 
 def analyze_white_bg(image: Image.Image, white_threshold: int = 250) -> dict:
-    """Inspect perimeter whiteness purity, corner uniformity, and non-white subject bounding box."""
-    rgb = image.convert("RGB")
+    """Inspect transparency, perimeter whiteness purity, corner uniformity, and per-channel subject bbox."""
+    has_trans, opaque_ratio = has_non_opaque_alpha(image)
+    rgb = composite_to_rgb(image, bg_color="#FFFFFF")
     w, h = rgb.size
     px = rgb.load()
 
@@ -84,10 +87,11 @@ def analyze_white_bg(image: Image.Image, white_threshold: int = 250) -> dict:
     corners = [px[0, 0], px[w - 1, 0], px[0, h - 1], px[w - 1, h - 1]]
     corners_pure = all(min(c) >= white_threshold for c in corners)
 
-    # Subject bounding box: pixels clearly darker than pure white (below 245 in any channel)
+    # Subject bounding box: pixels below 245 in ANY RGB channel (max channel diff > 10)
     white_bg = Image.new("RGB", rgb.size, (255, 255, 255))
-    diff = ImageChops.difference(white_bg, rgb).convert("L")
-    mask = diff.point(lambda v: 255 if v > 12 else 0)
+    diff_rgb = ImageChops.difference(white_bg, rgb)
+    max_ch = reduce(ImageChops.lighter, diff_rgb.split())
+    mask = max_ch.point(lambda v: 255 if v > 10 else 0)
     bbox = mask.getbbox()
     if bbox:
         bw, bh = bbox[2] - bbox[0], bbox[3] - bbox[1]
@@ -105,6 +109,8 @@ def analyze_white_bg(image: Image.Image, white_threshold: int = 250) -> dict:
         margins = {"left": 1.0, "top": 1.0, "right": 1.0, "bottom": 1.0}
 
     return {
+        "has_transparency": has_trans,
+        "opaque_ratio": opaque_ratio,
         "border_white_ratio": round(border_white / max(1, border_total), 4),
         "border_min_channel": border_min,
         "corners_pure_white": corners_pure,
@@ -116,10 +122,8 @@ def analyze_white_bg(image: Image.Image, white_threshold: int = 250) -> dict:
 
 
 def make_uv_preview(image: Image.Image, dst_path: Path) -> dict:
-    rgb = image.convert("RGB")
-    uv = ImageEnhance.Contrast(ImageEnhance.Brightness(rgb).enhance(UV_BRIGHTNESS)).enhance(
-        UV_CONTRAST
-    )
+    rgb = composite_to_rgb(image, bg_color="#FFFFFF")
+    uv = render_uv_image(rgb)
     if dst_path.exists():
         raise FileExistsError(f"UV 检视图已存在，请另选输出路径：{dst_path}")
     dst_path.parent.mkdir(parents=True, exist_ok=True)
@@ -136,7 +140,7 @@ def make_side_by_side(ref_path: Path, out_path: Path, dst_path: Path, height: in
     ims = []
     for p in (ref_path, out_path):
         with Image.open(p) as src:
-            rgb = ImageOps.exif_transpose(src).convert("RGB")
+            rgb = composite_to_rgb(ImageOps.exif_transpose(src), bg_color="#FFFFFF")
             new_w = max(1, round(rgb.width * height / rgb.height))
             ims.append(
                 (p.name, f"{rgb.width}x{rgb.height}", rgb.resize((new_w, height), Image.Resampling.LANCZOS))
@@ -146,7 +150,7 @@ def make_side_by_side(ref_path: Path, out_path: Path, dst_path: Path, height: in
     draw = ImageDraw.Draw(canvas)
     font = load_font(20)
     x = 10
-    for idx, (name, orig_sz, im) in enumerate(ims):
+    for idx, (_name, orig_sz, im) in enumerate(ims):
         canvas.paste(im, (x, 42))
         label = ("Reference" if idx == 0 else "Candidate") + f" ({orig_sz})"
         draw.text((x, 10), label, fill="black", font=font)
@@ -158,32 +162,7 @@ def make_side_by_side(ref_path: Path, out_path: Path, dst_path: Path, height: in
     return str(dst_path)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="电商图交付前机械检查、白底纯度检验与并排对比图生成")
-    parser.add_argument("image", help="待检查成品图片路径")
-    parser.add_argument("--size", help="精确目标尺寸，如 1440x1440")
-    parser.add_argument("--min-size", help="最小尺寸下限，如 1200x1200")
-    parser.add_argument("--transparent", action="store_true", help="要求真实透明背景（PNG/WebP alpha）")
-    parser.add_argument("--white-bg", action="store_true", help="检查四边纯白纯度与主体占幅（白底母图/Amazon主图）")
-    parser.add_argument(
-        "--white-min-ratio",
-        type=float,
-        default=0.96,
-        help="配合 --white-bg 使用：外缘纯白像素最低占比，默认 0.96",
-    )
-    parser.add_argument(
-        "--fill-range",
-        help="配合 --white-bg 使用：主体最大边占幅区间 lo:hi，如 0.55:0.92",
-    )
-    parser.add_argument("--uv-out", help="输出 UV 提亮检视图（亮度×1.55 / 对比×1.35）路径")
-    parser.add_argument("--like", help="局部编辑对照底图（要求同尺寸并统计像素改动占比）")
-    parser.add_argument("--ref", help="实拍参考图（用于生成左实拍右成品并排对比图，允许不同尺寸）")
-    parser.add_argument("--side-by-side", help="输出并排对比图路径，如 work/compare.png")
-    parser.add_argument(
-        "--lock-mask", help="配合 --like 核验允许修改的区域。灰度遮罩白色允许，黑色保护，拒绝中间值"
-    )
-    args = parser.parse_args(argv)
-
+def _run(args: argparse.Namespace) -> int:
     path = Path(args.image)
     if not path.is_file():
         print(
@@ -232,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.white_bg:
         wb = analyze_white_bg(image)
         report["white_bg"] = wb
+        if wb["has_transparency"]:
+            errors.append("检测到透明通道像素（白底母图/主图须为不透明纯白 #FFFFFF 实底，严禁以透明底冒充）")
         if wb["border_white_ratio"] < args.white_min_ratio:
             errors.append(
                 f"外缘纯白占比 {wb['border_white_ratio']:.2%} 低于要求 {args.white_min_ratio:.0%}（存在灰边或背景污渍）"
@@ -299,9 +280,37 @@ def main(argv: list[str] | None = None) -> int:
     return 0 if not errors else 1
 
 
-if __name__ == "__main__":
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="电商图交付前机械检查、白底纯度检验与并排对比图生成")
+    parser.add_argument("image", help="待检查成品图片路径")
+    parser.add_argument("--size", help="精确目标尺寸，如 1440x1440")
+    parser.add_argument("--min-size", help="最小尺寸下限，如 1200x1200")
+    parser.add_argument("--transparent", action="store_true", help="要求真实透明背景（PNG/WebP alpha）")
+    parser.add_argument("--white-bg", action="store_true", help="检查四边纯白纯度、不透明实底与主体占幅（白底母图/Amazon主图）")
+    parser.add_argument(
+        "--white-min-ratio",
+        type=float,
+        default=0.96,
+        help="配合 --white-bg 使用：外缘纯白像素最低占比，默认 0.96",
+    )
+    parser.add_argument(
+        "--fill-range",
+        help="配合 --white-bg 使用：主体最大边占幅区间 lo:hi，如 0.55:0.92",
+    )
+    parser.add_argument("--uv-out", help="输出 UV 提亮检视图（亮度×1.55 / 对比×1.35）路径")
+    parser.add_argument("--like", help="局部编辑对照底图（要求同尺寸并统计像素改动占比）")
+    parser.add_argument("--ref", help="实拍参考图（用于生成左实拍右成品并排对比图，允许不同尺寸）")
+    parser.add_argument("--side-by-side", help="输出并排对比图路径，如 work/compare.png")
+    parser.add_argument(
+        "--lock-mask", help="配合 --like 核验允许修改的区域。灰度遮罩白色允许，黑色保护，拒绝中间值"
+    )
+    args = parser.parse_args(argv)
     try:
-        sys.exit(main())
+        return _run(args)
     except (OSError, ValueError, Image.DecompressionBombError) as exc:
         print(json.dumps({"pass": False, "errors": [str(exc)]}, ensure_ascii=False))
-        sys.exit(1)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

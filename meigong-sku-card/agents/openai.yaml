@@ -1,6 +1,7 @@
 interface:
   display_name: "SKU信息卡"
   short_description: "工业品 SKU 信息卡制作：突出型号、尺寸、重量、接口规格与系列化模板对齐，确保数据准确。"
+  brand_color: "#2563EB"
   icon_small: "./assets/icon.svg"
   icon_large: "./assets/icon.svg"
   default_prompt: "使用 $meigong-sku-card 制作型号与规格参数对齐的系列 SKU 信息卡。"

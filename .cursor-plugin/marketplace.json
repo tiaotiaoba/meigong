@@ -1,0 +1,14 @@
+{
+  "name": "meigong",
+  "owner": {
+    "name": "tiaotiaoba",
+    "url": "https://github.com/tiaotiaoba/meigong"
+  },
+  "plugins": [
+    {
+      "name": "meigong",
+      "source": "./",
+      "description": "Industrial and e-commerce visual production skills with deterministic QA gates."
+    }
+  ]
+}

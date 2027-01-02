@@ -1,9 +1,10 @@
 interface:
   display_name: "美工总控"
-  short_description: "工业品与电商商品视觉总控：统筹白底、主图、详情、信息卡、5S+R 事实锁定与交付核对。"
+  short_description: "工业品与电商商品视觉总控：统筹白底、主图、详情、SKU、提示词预检、放行门禁与 HTML 看板。"
+  brand_color: "#2563EB"
   icon_small: "./assets/icon.svg"
   icon_large: "./assets/icon.svg"
-  default_prompt: "使用 $meigong 统筹商品图片制作，按 5S+R 锁定产品事实并完成交付前核对。"
+  default_prompt: "使用 $meigong 统筹商品视觉制作，先做素材体检与 Fact Sheet 事实锁定，经提示词预检和双轨盲审后生成放行看板。"
 
 policy:
   allow_implicit_invocation: true

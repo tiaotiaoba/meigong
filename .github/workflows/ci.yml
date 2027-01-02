@@ -6,10 +6,11 @@ on:
   pull_request:
 
 jobs:
-  validate-and-test:
-    runs-on: ubuntu-latest
+  static-pillow-only:
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
+        os: [ubuntu-latest, windows-latest]
         python-version: ["3.10", "3.12"]
 
     steps:
@@ -20,17 +21,42 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install core dependencies (Pillow only for static suite)
+      - name: Install core static dependencies (Pillow only — zero NumPy)
         run: python -m pip install --upgrade pip "Pillow>=10.0.0"
 
-      - name: Validate Agent Skills spec, manifests, and links
+      - name: Install meigong-qa package entrypoint (--no-deps)
+        run: python -m pip install --no-deps -e .
+
+      - name: Smoke test meigong-qa console script
+        run: meigong-qa recommend --category 三通 --platform taobao
+
+      - name: Validate Agent Skills spec, manifests, SVG XML, links, anchors, and tables
         run: python scripts/validate_skills.py
 
-      - name: Run static image & CLI unit tests
+      - name: Run static image, QA, dashboard, export, and installer unit tests
         run: python -m unittest discover -s meigong/tests -v
 
-      - name: Run video timeline unit tests
-        run: python -m unittest discover -s meigong-video/tests -v
+      - name: Run video cut-only timeline tests (stdlib only)
+        run: python -m unittest discover -s meigong-video/tests -p "test_timeline.py" -v
 
-      - name: Run deterministic evaluation benchmark
+      - name: Run deterministic contract, matrix routing, and E2E smoke suite
         run: python scripts/run_evals.py
+
+  full-video-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install full package with [video] extra (Pillow + NumPy)
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[video]"
+
+      - name: Run full video test suite including video_qa.py synthetic MP4 pipeline
+        run: python -m unittest discover -s meigong-video/tests -v

@@ -1,3 +1,6 @@
+> [!WARNING]
+> **ARCHIVED V4.x DOCUMENT — SUPERSEDED BY V6.1.0.** Retained strictly for historical reference. Do NOT apply legacy rules (such as local cutout white-background retouching or negative-shadow prompts) in active workflows; see [`meigong/SKILL.md`](../../../meigong/SKILL.md).
+
 # 从购买判断出发的制作与验证
 
 先问买家要确认什么、误判会付出什么代价、哪些证据能改变决定。交付物应当让人更快作出正确选择。简单单图可在工作记录中完成以下判断，不必额外交表。

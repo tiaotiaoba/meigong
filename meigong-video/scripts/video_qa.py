@@ -480,7 +480,7 @@ def build_clipcheck_sheet(
     if width <= 0 or height <= 0:
         return False
 
-    panels = 8 if panels != 8 else panels
+    panels = max(2, int(panels))
     rows = math.ceil(panels / cols)
     pad = 8
     tile_w = max(220, (max_width - (cols + 1) * pad) // cols)

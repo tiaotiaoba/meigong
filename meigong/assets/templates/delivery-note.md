@@ -15,7 +15,7 @@
 
 ## 3. 质检产物路径
 - 放行记录：`release.json` / `release-result.json`
-- 可视化验收看板：`qa-dashboard.html`
+- 可视化验收看板：`release-dashboard.html`
 - UV 检视 / 400% 微距 / 缩图盲排目录：
 - 独立盲审原文文件：
 

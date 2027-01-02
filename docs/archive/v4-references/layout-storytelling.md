@@ -1,3 +1,6 @@
+> [!WARNING]
+> **ARCHIVED V4.x DOCUMENT — SUPERSEDED BY V6.1.0.** Retained strictly for historical reference. Do NOT apply legacy rules (such as local cutout white-background retouching or negative-shadow prompts) in active workflows; see [`meigong/SKILL.md`](../../../meigong/SKILL.md).
+
 # 自由排版、图文强绑定与多页连续叙事
 
 本规范适用于详情页、主图、SKU 信息卡、技术视觉和系列图片。排版可以自由变化；产品事实、素材真实性和文案证据不可自由发挥。

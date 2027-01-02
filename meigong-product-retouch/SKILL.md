@@ -1,18 +1,19 @@
 ---
 name: meigong-product-retouch
-description: 工业品、制冷配件与电商商品广告级 2K 棚拍纯白底母图精修专项。聚焦去污去油去黑影、还原真实金属微哑光拉丝与干爽黑件肌理、生成自然物理接触影、自动化外缘纯白纯度核验与母包复用。不负责带标题营销主图（交 meigong-main-image）或局部主体替换（交 meigong-photo-replacement）。
+description: 工业品、制冷配件与电商商品广告级 2K 棚拍纯白底母图精修专项。聚焦去污去油、还原真实金属微哑光拉丝与干爽黑件肌理、生成自然物理接触影、自动化外缘纯白纯度与不透明实底核验。不负责带标题营销主图（交 meigong-main-image）或局部主体替换（交 meigong-photo-replacement）。
 license: MIT
-compatibility: Standalone or paired with the meigong hub skill. Pure-white QA check requires Python 3.10+ and Pillow>=10.
+compatibility: Requires `meigong` core skill (auto-installed by scripts/install.py) for CLI QA checks (`check`, `macro`), Python 3.10+, and Pillow>=10.0.0.
 metadata:
   author: tiaotiaoba
-  version: "6.0"
+  version: "6.1.0"
   suite: meigong
   category: retouch
 ---
 
-# 广告级纯白底母图精修专项 V6.0
+# 广告级纯白底母图精修专项 V6.1.0
 
-> 若已安装总控 `meigong`，共用参考见 `meigong/references/engine-routing.md`、`prompt-architecture.md`、`qa-and-redteam.md`；**单装本技能时直接按本页铁律独立执行**。
+> 本专项依赖 `meigong` 核心工具包（`scripts/install.py` 安装时默认自动连带安装）；共用参考见 `<skills_dir>/meigong/references/engine-routing.md`、`prompt-architecture.md`、`qa-and-redteam.md`。
+> **命令行约定**：已执行 `pip install -e .` 时直接用 `meigong-qa`，否则从工作目录运行 `python3 <skills_dir>/meigong/scripts/meigong_cli.py`。
 
 ## 一、通道与输出标准
 
@@ -21,11 +22,11 @@ Progress Checklist:
 - [ ] Step 1 实拍体检：确认多面工业品具备 ≥3 清晰视角与铭牌原片，缺关键视角立即停在索料
 - [ ] Step 2 写材质分区 Identity Lock + 原生刻字保护句，用正向棚拍布光表述（禁否定词陷阱）
 - [ ] Step 3 Precision 引擎原生 2K 棚拍重打光（严禁用概念引擎重绘白底、禁粗糙抠图+假椭圆影）
-- [ ] Step 4 跑白底纯度/占幅自动检验 + UV×1.55/1.35 + 400% 微距结构/刻字盲审 → 2048×2048 无损 PNG 定稿
+- [ ] Step 4 跑白底纯度/不透明实底/占幅检验 + UV（亮度×1.55 + 对比度×1.35）+ 400% 微距盲审 → 2048×2048 无损 PNG
 ```
 
-- **唯一主力通道**：写实工业品纯白底母图首选 **Precision 引擎原生 2K 棚拍重打光**（如 Gemini Nano-Banana 3 `2K` / 授权的高保真图生图引擎）。**严禁用概念探索引擎重绘写实白底母图，严禁退回本地粗糙抠图 + 人工椭圆阴影**。
-- **默认交付规格**：**`2048×2048`** 无损 PNG，外缘 `#FFFFFF` 纯白收口，保留柔和自然多层物理接触影；同批统一白度、光向与主体视觉体量。平台要求绝对无影白底时单另导出，保留棚拍母图。
+- **唯一主力通道**：写实工业品纯白底母图首选 **Precision 引擎原生 2K 棚拍重打光**（先检查当前宿主已连接的最高保真图生图工具；可选自定义网关如 Gemini Nano-Banana 3 `2K` 仅作配置示例）。**严禁用概念探索引擎重绘写实白底母图，严禁退回本地粗糙抠图 + 人工椭圆阴影**。
+- **默认交付规格**：**`2048×2048`** **不透明**无损 PNG，外缘 `#FFFFFF` 纯白收口，保留柔和自然多层物理接触影；同批统一白度、光向与主体视觉体量。平台要求绝对无影白底时单另导出，保留棚拍母图。
 
 ## 二、材质与结构保真红线
 
@@ -40,16 +41,16 @@ Progress Checklist:
 ## 三、自动化白底检验与双轨盲审
 
 ```bash
-# 外缘纯白纯度（RGB>=250）、四角收口、主体占幅与 UV 检视图一键检查
-python3 meigong/scripts/meigong_cli.py check master_2k.png --size 2048x2048 --white-bg --fill-range 0.55:0.90 --uv-out qa/uv.jpg
-python3 meigong/scripts/meigong_cli.py macro master_2k.png --ref source.jpg --out qa/macro.png
+# 外缘纯白纯度（RGB>=250）、不透明实底拦截、四角收口、三通道主体占幅与 UV 检视图一键检查
+python3 <skills_dir>/meigong/scripts/meigong_cli.py check master_2k.png --size 2048x2048 --white-bg --fill-range 0.55:0.90 --uv-out qa/uv.jpg
+python3 <skills_dir>/meigong/scripts/meigong_cli.py macro master_2k.png --ref source.jpg --out qa/macro.png
 ```
 
-- **独立盲审**：核验白底边缘零灰边白晕、接触影柔和自然、400% 放大核对阀杆倒角/内外牙牙数/箭头/铭牌逐字与长宽比无漂移。
+- **独立盲审**（调用只读 Goldfish 盲审代理 `meigong-redteam-reviewer`）：核验白底边缘零灰边白晕、非透明底冒充、接触影柔和自然、400% 放大核对阀杆倒角/内外牙牙数/箭头/铭牌逐字与长宽比无漂移。
 - **跨机同步门禁**：仅纯白**无叠加文字** 2K 母图定稿并获明确共享授权后才可同步，严禁混入加字主图或详情长图。
 
 ## 四、高频避坑（Gotchas）
 
 - **在提示词写“不要阴影/去黑影”**：容易触发脏灰边缘或反效果重影；改写为“顶部大面积柔光箱与两侧柔和补光，底部仅留浅淡中性自然接触影，四边纯白 #FFFFFF”。
-- **只看缩图以为白底干净**：不少 AI 输出四角看似纯白实则 RGB(246,246,246) 或存在灰白云团，上传后在纯白网页上显出明显方框！必跑 `--white-bg` 与 UV×1.55/1.35 检视。
+- **透明通道 PNG 冒充纯白底**：背景擦除器导出的 `(255,255,255,0)` 透明图看似纯白，上传后可能渲染成黑底！必须跑 `--white-bg`（自动拦截 `alpha < 255` 透明像素）与 UV（亮度×1.55 + 对比度×1.35）检视。
 - **隐藏面单图脑补**：只有正面照片却要求精修斜 45° 立体视角，模型必瞎编背面接口；缺视角必须先停在索料。

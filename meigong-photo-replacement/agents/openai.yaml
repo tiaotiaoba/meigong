@@ -1,6 +1,7 @@
 interface:
   display_name: "实拍替换"
   short_description: "商品实拍主体替换与定点编辑：将指定实拍放入目标画面或局部修改，锁定其余背景文字与版式。"
+  brand_color: "#2563EB"
   icon_small: "./assets/icon.svg"
   icon_large: "./assets/icon.svg"
   default_prompt: "使用 $meigong-photo-replacement 将指定实拍产品替换进目标底图并锁定其余区域不变。"
