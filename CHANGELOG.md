@@ -1,5 +1,18 @@
 # Changelog
 
+## V6.2.0 — AGY 热门设计 Skill 精炼升级：双层视觉宪章（M1）与 7 大原子微调指令（M2）（2027-01-02）
+
+结合 Google Labs [`design.md`](https://github.com/google-labs-code/design.md)、[`stitch-skills`](https://github.com/google-labs-code/stitch-skills)、[`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) 与 [`oil-oil/oil-ui`](https://github.com/oil-oil/oil-ui) 的核心工程范式，在严格坚守 **Pillow-only / 纯 stdlib 静态核心**与工业品实拍真相锁的前提下落地两项高 ROI 能力：
+
+### M1：`BRAND_DESIGN.md` 双层视觉宪章 + `meigong-qa design` 工具链
+- **标准模板**：新增 [`meigong/assets/templates/BRAND_DESIGN.md`](meigong/assets/templates/BRAND_DESIGN.md)（YAML 规范 Token + Markdown 6 节设计意图），与 [`fact-sheet.md`](meigong/assets/templates/fact-sheet.md) 严格执行「商品事实真相 × 品牌视觉语言」双文件分离。
+- **纯 stdlib 校验与提取工具**：新增 [`meigong/scripts/brand_design.py`](meigong/scripts/brand_design.py) 并接入 `meigong-qa design <init|lint|diff|prompt-block>`，支持零第三方依赖校验必需字段、HEX 色值、`{colors.xxx}` 引用完整度、**WCAG 2.1 对比度**、正文与 Token 色值漂移、`max_info_chunks <= 4` 认知预算、版本回归 `diff` 以及直接生成可注入 `5S+R` 的 `DESIGN SYSTEM (REQUIRED)` 约束块。
+- **品牌实战库升级**：升级 [`meigong/references/brand-playbook.md`](meigong/references/brand-playbook.md)，明确 `The Brief Wins` 与 `Refinement Preserves; Redesign Replaces` 治理规则。
+
+### M2：电商视觉 7 大中文原子微调指令路由
+- **原子微调规范**：新增 [`meigong/references/steering-commands.md`](meigong/references/steering-commands.md) 并在 [`meigong/SKILL.md`](meigong/SKILL.md) 接入按需路由表，覆盖 **`精简` / `拉强对比` / `排字` / `换方向` / `统一` / `手机端` / `只读评审`** 7 大中英文目标词。
+- **硬性执行护栏**：锁定每条指令的“允许改什么 / 严禁动什么 / 停止条件”；强制 **`统一` 分两轮**（首轮只交冲突清单不改文件）、**`只读评审` 零写入**、**同一处改 2 轮仍不满意立刻止损并建议转 `换方向`**。
+
 ## V6.1.0 — EGM Goldfish 独立盲审全量修复与多宿主对齐（2027-01-02）
 
 依据 Google [`elephant-goldfish-model`](https://github.com/google/elephant-goldfish-model) 协议派出 4 组零上下文只读 Goldfish 子代理完成全仓审查，一次性修复全部 **6 项 Blocker、9 项 Major、5 项 Nit** 并落地 6 项工程体系升级：

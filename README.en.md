@@ -1,9 +1,9 @@
-# Meigong Agent Skills V6.1.0
+# Meigong Agent Skills V6.2.0
 
 > [中文文档](README.md) · [Changelog](CHANGELOG.md) · [Testing Ledger](TESTING.md) · [Agent Guidelines](AGENTS.md) · [Contract Suite](evals/evals.json)
 
 An open-source **Industrial & E-Commerce Visual Production Agent Skills Suite** built on the [agentskills.io](https://agentskills.io) specification and hardened with [Google Elephant-Goldfish Model (EGM)](https://github.com/google/elephant-goldfish-model) blind-review isolation.  
-Meigong separates **Product Fact Truth**, **Bold Commercial Art Direction**, and **Measured Conversion**, pairing 8 focused skills and a built-in read-only Goldfish reviewer with a deterministic QA CLI, prompt compliance linter, multi-platform exporter, and interactive HTML Visual QA Dashboard.
+Meigong separates **Product Fact Truth (`fact-sheet.md`)**, **Persistent Visual Identity (`BRAND_DESIGN.md`)**, **7 Atomic Steering Commands**, and **Measured Conversion**, pairing 8 focused skills and a built-in read-only Goldfish reviewer with a deterministic QA CLI, prompt compliance linter, multi-platform exporter, and interactive HTML Visual QA Dashboard.
 
 ---
 
@@ -12,9 +12,9 @@ Meigong separates **Product Fact Truth**, **Bold Commercial Art Direction**, and
 ```mermaid
 flowchart LR
   A["Raw Photos & Factory PDFs"] --> B["meigong-qa contact<br/>Sharpness & resolution triage"]
-  B --> C["meigong-qa recommend<br/>Visual matrix + Fact Sheet"]
+  B --> C["meigong-qa recommend & design<br/>Visual matrix + Fact Sheet + BRAND_DESIGN.md"]
   C --> D["Product Identity Lock + 5S+R<br/>meigong-qa lint-prompt"]
-  D --> E["Dual-Role Engine Routing<br/>Explorer -> Precision 2K"]
+  D --> E["Dual-Role Engine & 7 Atomic Commands<br/>Explorer -> Precision 2K"]
   E --> F["Read-Only Goldfish Review + QA<br/>White-BG/Alpha · UV x1.55 · 400% Macro · Safe Zones · 160/240px Blind"]
   F --> G["Two-Phase Release Gate<br/>init -> prep -> fill & review -> prep -> check -> report"]
   G --> H["meigong-qa export<br/>11 Presets (anti-stretch) + SHA-256 Manifest"]
@@ -26,7 +26,7 @@ flowchart LR
 
 | Skill / Agent | Responsibility | Key Capabilities |
 | :--- | :--- | :--- |
-| [`meigong`](meigong/SKILL.md) | **Visual Orchestrator** | End-to-end coordination, visual intelligence matrix lookup, prompt linting, dual-role engine routing, hash-bound release gate, and HTML QA dashboard |
+| [`meigong`](meigong/SKILL.md) | **Visual Orchestrator** | End-to-end coordination, `BRAND_DESIGN.md` visual constitution (`design init/lint/diff/prompt-block`), 7 atomic steering commands, matrix lookup, prompt linting, and HTML QA dashboard |
 | [`meigong-product-retouch`](meigong-product-retouch/SKILL.md) | **2K Studio White-BG Retouch** | Realistic brushed metal & dry matte black preservation, soft physical contact shadows, opaque `#FFFFFF` purity & per-channel subject fill-ratio verification |
 | [`meigong-main-image`](meigong-main-image/SKILL.md) | **Multi-Platform Main Images** | Search-intent hero selection, subject-typography integration, substitution test, aspect-aware safe-zone overlay, and 1:1 / 3:4 mobile blind comparison |
 | [`meigong-detail-page`](meigong-detail-page/SKILL.md) | **Detail Page Storytelling** | Mis-purchase risk sequencing, light-dark rhythm, direct factory PDF vector extraction, Taobao PC 1500px HD & Amazon A+ modules |
@@ -68,6 +68,11 @@ Run `meigong-qa` (after `pip install -e .`) or `python3 <skills_dir>/meigong/scr
 ```bash
 # 1. Query structured Visual Intelligence Matrix (supports aliases like taobao, tmall, jd, 1688, tiktok, douyin, xhs)
 meigong-qa recommend --category valve --material copper --platform amazon
+
+# 1b. Two-layer BRAND_DESIGN.md constitution (init / WCAG 2.1 lint / regression diff / prompt-block)
+meigong-qa design init work/BRAND_DESIGN.md --brand "Acme HVAC" --platform amazon
+meigong-qa design lint work/BRAND_DESIGN.md
+meigong-qa design prompt-block work/BRAND_DESIGN.md
 
 # 2. Raw photo contact sheet & sharpness/resolution triage
 meigong-qa contact work/contact.png raw_photos/

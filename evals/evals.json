@@ -1,6 +1,6 @@
 {
   "suite": "meigong-skills",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "description": "Deterministic skill contract, visual matrix routing, prompt-linter compliance, out-of-scope rejection metadata, and synthetic E2E QA pipeline benchmark. Note: live LLM A/B runs (with-skill vs without-skill) using the prompt scenarios are tracked as Not run in TESTING.md.",
   "evals": [
     {
@@ -114,6 +114,34 @@
       ],
       "required_keywords_in_skill": ["video_qa.py", "check_timeline.py", "35%", "可复剪包", "≥64px"],
       "forbidden_patterns_in_skill": ["允许调高阈值消除告警", "可调高阈值消除告警"]
+    },
+    {
+      "id": "eval-09-brand-design-constitution",
+      "target_skill": "meigong",
+      "category": "brand_design_constitution",
+      "prompt": "帮我给这套工业阀门品牌建一份可跨主图、详情页和 SKU 卡复用的 BRAND_DESIGN.md 视觉宪章，并校验对比度与提取提示词约束块。",
+      "expected_output": "严格区分 fact-sheet.md（商品事实真相）与 BRAND_DESIGN.md（视觉语言契约），用 meigong-qa design init/lint/prompt-block 校验 WCAG 对比度并注入提示词。",
+      "assertions": [
+        "Separates fact-sheet.md product truth from BRAND_DESIGN.md visual identity",
+        "Uses meigong-qa design init / lint / prompt-block",
+        "Enforces Refinement Preserves; Redesign Replaces"
+      ],
+      "required_keywords_in_skill": ["BRAND_DESIGN.md", "design lint", "design prompt-block", "Refinement Preserves; Redesign Replaces"],
+      "forbidden_patterns_in_skill": ["允许跨款借图"]
+    },
+    {
+      "id": "eval-10-atomic-steering-commands",
+      "target_skill": "meigong",
+      "category": "atomic_steering",
+      "prompt": "「统一」这套主图和 SKU 卡的色板与字号，另外对 3 号详情屏做「只读评审」和「精简」。",
+      "expected_output": "按 7 大原子微调指令执行精确边界：统一分两轮首轮只交冲突清单不改文件、只读评审派 meigong-redteam-reviewer 且严禁改文件、精简压到 <=4 信息块但绝不删参数与自备边界。",
+      "assertions": [
+        "Routes atomic steering directives to references/steering-commands.md",
+        "Enforces two-round unify protocol and strictly read-only review",
+        "Enforces <=4 info chunks and two-hop pivot to explore"
+      ],
+      "required_keywords_in_skill": ["steering-commands.md", "精简", "拉强对比", "排字", "换方向", "统一", "手机端", "只读评审"],
+      "forbidden_patterns_in_skill": ["直接批量覆盖所有历史成品"]
     }
   ],
   "out_of_scope_cases": [

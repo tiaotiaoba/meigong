@@ -1,7 +1,8 @@
-"""美工 Skills V6.1.0 统一命令行工具（Meigong Unified CLI / meigong-qa）。
+"""美工 Skills V6.2.0 统一命令行工具（Meigong Unified CLI / meigong-qa）。
 
 一站式整合所有确定性工具与视觉决策查询：
   recommend   按品类/材质/平台查询结构化视觉决策矩阵（visual_matrix.json）
+  design      管理 BRAND_DESIGN.md 双层视觉宪章（init / lint / diff / prompt-block）
   contact     生成带清晰度/分辨率体检的素材总览图与 CSV/JSON 清单
   lint-prompt 发图前提示词预检（占位符/平台UI泄露/广告法违禁词/Keep Clause/原生刻字保护）
   check       单图机械检查、纯白底纯度检验、UV 提亮检视、像素锁校验与并排图
@@ -175,6 +176,8 @@ def main(argv: list[str] | None = None) -> int:
     cmd, rest = args[0], args[1:]
     if cmd == "recommend":
         return cmd_recommend(rest)
+    if cmd == "design":
+        return _import_sub("brand_design").main(rest)
     if cmd == "contact":
         return _import_sub("contact_sheet").main(rest)
     if cmd == "lint-prompt":

@@ -7,8 +7,8 @@ Honest verification record extending Meigong's "verified vs. unverified" princip
 | Suite | Environment | Dependencies | Command | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | Spec, manifests, SVG XML, all-doc links & anchors, GFM tables | Ubuntu & Windows (Py 3.10 / 3.12) | Python stdlib only | `python3 scripts/validate_skills.py` | Verified locally (CI configured) |
-| Static image QA, release gate, prompt linter, export, dashboard, installer | Ubuntu & Windows (Py 3.10 / 3.12) | `Pillow>=10.0.0` only (zero NumPy) | `python3 -m unittest discover -s meigong/tests -v` | Verified locally (CI configured) |
-| Console entrypoint packaging | Ubuntu & Windows (Py 3.10 / 3.12) | `pip install --no-deps -e .` | `meigong-qa recommend --category 三通 --platform taobao` | Verified locally (CI configured) |
+| Static image QA, `BRAND_DESIGN.md` lint/diff, release gate, prompt linter, export, dashboard, installer | Ubuntu & Windows (Py 3.10 / 3.12) | `Pillow>=10.0.0` only (zero NumPy) | `python3 -m unittest discover -s meigong/tests -v` | Verified locally (CI configured) |
+| Console entrypoint packaging | Ubuntu & Windows (Py 3.10 / 3.12) | `pip install --no-deps -e .` | `meigong-qa recommend --category 三通 --platform taobao` & `meigong-qa design lint meigong/assets/templates/BRAND_DESIGN.md` | Verified locally (CI configured) |
 | Deterministic contract, matrix routing & E2E smoke suite | Ubuntu & Windows (Py 3.10 / 3.12) | `Pillow>=10.0.0` only | `python3 scripts/run_evals.py` | Verified locally (CI configured) |
 | Video cut-only timeline checker | Ubuntu (Py 3.10 / 3.12) | Python stdlib (`ffprobe` optional for live media) | `python3 -m unittest discover -s meigong-video/tests -v` | Verified locally (CI configured) |
 | Full video QA pipeline (`video_qa.py` synthetic MP4 + audio) | Ubuntu (Py 3.12) | `numpy>=1.24.0`, `Pillow>=10.0.0`, `ffmpeg`/`ffprobe` | `python3 -m unittest discover -s meigong-video/tests -v` | Verified locally (CI configured) |
